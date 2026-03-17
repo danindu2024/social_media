@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SLSSB Social Media Checklist</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+:root {
+  --fb:#1877F2;--ig:#E1306C;--li:#0A66C2;--yt:#FF0000;
+  --bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;
+  --border:#2e3347;--text:#e8eaf0;--muted:#7c8099;
+  --green:#22c55e;--amber:#f59e0b;--radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* NAV TABS */
+.nav-tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;}
+.nav-tab{flex:1;padding:14px 8px;text-align:center;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;}
+.nav-tab.active{color:var(--text);border-color:var(--fb);}
+.nav-tab:hover{color:var(--text);}
+
+/* PAGE SECTIONS */
+.page{display:none;}.page.active{display:block;}
+
+/* ── CHECKLIST PAGE ── */
+.header{background:linear-gradient(135deg,#1a1d27 0%,#12151f 100%);border-bottom:1px solid var(--border);padding:16px 20px;}
+.header-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.logo{font-size:20px;font-weight:700;letter-spacing:-.5px;}
+.logo span{color:var(--fb);}
+.date-badge{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);background:var(--surface2);border-radius:6px;padding:4px 10px;margin-left:auto;}
+.progress-wrap{margin-top:12px;}
+.progress-bar-bg{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,#22c55e,#16a34a);border-radius:3px;transition:width .4s ease;width:0%;}
+.progress-text{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px;}
+
+.filters{padding:14px 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--surface);border-bottom:1px solid var(--border);}
+.search-box{flex:1;min-width:180px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;}
+.search-box:focus{border-color:var(--fb);}
+.search-box::placeholder{color:var(--muted);}
+select.filter-sel{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;cursor:pointer;}
+.btn-filter{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 14px;color:var(--muted);font-size:13px;cursor:pointer;transition:all .2s;}
+.btn-filter.active{background:var(--fb);border-color:var(--fb);color:#fff;}
+.btn-reset{background:#2d1a1a;border:1px solid #5c2626;border-radius:8px;padding:8px 14px;color:#f87171;font-size:13px;cursor:pointer;transition:all .2s;margin-left:auto;}
+
+.plat-tabs{display:flex;padding:12px 20px 0;background:var(--surface);border-bottom:1px solid var(--border);}
+.plat-tab{padding:8px 18px;font-size:13px;font-weight:500;border-bottom:2px solid transparent;cursor:pointer;color:var(--muted);transition:all .2s;display:flex;align-items:center;gap:6px;}
+.plat-tab.active{color:var(--text);}
+.plat-tab[data-p="all"].active{border-color:var(--text);}
+.plat-tab[data-p="fb"].active{border-color:var(--fb);color:var(--fb);}
+.plat-tab[data-p="ig"].active{border-color:var(--ig);color:var(--ig);}
+.plat-tab[data-p="li"].active{border-color:var(--li);color:var(--li);}
+.plat-tab[data-p="yt"].active{border-color:var(--yt);color:var(--yt);}
+.plat-dot{width:8px;height:8px;border-radius:50%;}
+.dot-fb{background:var(--fb);}.dot-ig{background:var(--ig);}.dot-li{background:var(--li);}.dot-yt{background:var(--yt);}
+
+.list{padding:16px 20px;display:flex;flex-direction:column;gap:10px;}
+.person-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color .2s;}
+.person-card.done{border-color:#16a34a;}
+.person-card.partial{border-color:var(--amber);}
+.card-top{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;user-select:none;}
+.card-top:hover{background:rgba(255,255,255,.03);}
+.avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;}
+.card-info{flex:1;min-width:0;}
+.card-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card-meta{font-size:12px;color:var(--muted);margin-top:2px;}
+.card-status{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.status-pill{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;padding:3px 8px;border-radius:20px;background:var(--surface2);color:var(--muted);}
+.done .status-pill{background:#14532d;color:#4ade80;}
+.partial .status-pill{background:#451a03;color:#fbbf24;}
+.chevron{color:var(--muted);font-size:12px;transition:transform .2s;}
+.person-card.open .chevron{transform:rotate(180deg);}
+.card-body{display:none;border-top:1px solid var(--border);padding:14px 16px;}
+.person-card.open .card-body{display:block;}
+.plat-section{margin-bottom:14px;}
+.plat-section:last-child{margin-bottom:0;}
+.plat-label{font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.plat-label .dot{width:7px;height:7px;border-radius:50%;}
+.actions-row{display:flex;gap:8px;flex-wrap:wrap;}
+.action-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;transition:all .18s;font-family:'DM Sans',sans-serif;}
+.action-btn:hover{border-color:#4b5280;color:var(--text);}
+.action-btn.checked{color:#fff;border-color:transparent;}
+.action-btn.checked .tick{opacity:1;}
+.tick{opacity:0;font-size:11px;}
+.fb-btn.checked{background:var(--fb);}
+.ig-btn.checked{background:var(--ig);}
+.li-btn.checked{background:var(--li);}
+.yt-btn.checked{background:var(--yt);}
+.empty{text-align:center;padding:60px 20px;color:var(--muted);}
+.empty-icon{font-size:40px;margin-bottom:12px;}
+
+.sup-sheet{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;z-index:99;}
+.sup-stat{display:flex;align-items:center;gap:6px;font-size:12px;}
+.sup-stat strong{color:var(--text);font-weight:600;}
+.sup-stat span{color:var(--muted);}
+.mini-dot{width:8px;height:8px;border-radius:50%;}
+.save-btn{margin-left:auto;background:#1a3a1a;border:1px solid #2d6a2d;border-radius:8px;padding:7px 16px;color:#4ade80;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;}
+.save-btn:hover{background:#1e4a1e;}
+
+/* ── SUMMARY PAGE ── */
+.summary-page{padding:20px;padding-bottom:80px;}
+.sum-title{font-size:18px;font-weight:700;margin-bottom:4px;}
+.sum-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+
+.period-tabs{display:flex;gap:8px;margin-bottom:20px;}
+.period-tab{padding:8px 20px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border);color:var(--muted);transition:all .2s;}
+.period-tab.active{background:var(--fb);border-color:var(--fb);color:#fff;}
+
+/* Stats cards */
+.stat-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px;}
+@media(min-width:600px){.stat-cards{grid-template-columns:repeat(4,1fr);}}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;}
+.stat-card .sc-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;}
+.stat-card .sc-val{font-size:26px;font-weight:700;font-family:'DM Mono',monospace;}
+.stat-card .sc-sub{font-size:11px;color:var(--muted);margin-top:4px;}
+
+/* Chart */
+.chart-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px;}
+.chart-title{font-size:13px;font-weight:600;margin-bottom:16px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;}
+.bar-chart{display:flex;flex-direction:column;gap:10px;}
+.bar-row{display:flex;align-items:center;gap:10px;}
+.bar-label{font-size:12px;color:var(--muted);width:90px;text-align:right;flex-shrink:0;font-family:'DM Mono',monospace;}
+.bar-track{flex:1;height:24px;background:var(--surface2);border-radius:6px;overflow:hidden;position:relative;}
+.bar-fill{height:100%;border-radius:6px;transition:width .6s ease;display:flex;align-items:center;padding-left:8px;}
+.bar-fill span{font-size:11px;font-weight:600;color:#fff;white-space:nowrap;}
+.bar-count{font-size:12px;color:var(--muted);width:40px;font-family:'DM Mono',monospace;flex-shrink:0;}
+
+/* Plat breakdown */
+.plat-breakdown{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;}
+@media(min-width:600px){.plat-breakdown{grid-template-columns:repeat(4,1fr);}}
+.pb-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.pb-top{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.pb-dot{width:10px;height:10px;border-radius:50%;}
+.pb-name{font-size:12px;font-weight:600;}
+.pb-actions{display:flex;flex-direction:column;gap:4px;}
+.pb-action{display:flex;justify-content:space-between;font-size:12px;}
+.pb-action-name{color:var(--muted);}
+.pb-action-val{font-family:'DM Mono',monospace;font-weight:600;}
+
+/* Supervisor table */
+.sup-table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px;}
+.sup-table{width:100%;border-collapse:collapse;font-size:13px;}
+.sup-table th{background:var(--surface2);padding:10px 14px;text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:600;}
+.sup-table td{padding:10px 14px;border-top:1px solid var(--border);}
+.sup-table tr:hover td{background:rgba(255,255,255,.02);}
+.pct-bar{height:4px;background:var(--surface2);border-radius:2px;margin-top:4px;overflow:hidden;}
+.pct-fill{height:100%;background:var(--green);border-radius:2px;transition:width .4s;}
+
+/* No data */
+.no-data{text-align:center;padding:40px;color:var(--muted);}
+.no-data-icon{font-size:32px;margin-bottom:8px;}
+
+@media(max-width:520px){
+  .plat-tab{padding:8px 10px;font-size:12px;}
+  .action-btn{padding:7px 10px;font-size:12px;}
+  .bar-label{width:70px;font-size:11px;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="nav-tabs">
+  <div class="nav-tab active" onclick="switchPage('mytasks',this)">📋 My Tasks</div>
+  <div class="nav-tab" onclick="switchPage('checklist',this)">👁 All</div>
+  <div class="nav-tab" onclick="switchPage('report',this)">📄 Report</div>
+  <div class="nav-tab" onclick="switchPage('editlist',this)">✏️ Edit</div>
+  <div class="nav-tab" onclick="switchPage('summary',this)">📊 Summary</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- PAGE 0: MY TASKS (Personal View) -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="page active" id="page-mytasks">
+<div class="header">
+  <div class="header-top">
+    <div class="logo">SLSSB <span>Social</span> — My Tasks</div>
+    <div class="date-badge" id="myDateBadge"></div>
+  </div>
+</div>
+
+<!-- Name selector screen -->
+<div id="nameSelectScreen" style="padding:24px 20px;">
+  <div style="font-size:15px;font-weight:700;margin-bottom:6px;">Select your name</div>
+  <div style="font-size:13px;color:var(--muted);margin-bottom:16px;">Find your name to update your tasks for today.</div>
+
+  <input class="search-box" type="text" placeholder="Type your name to search..."
+    id="nameSearchBox" oninput="filterNames()" style="margin-bottom:14px;width:100%;">
+
+  <div id="nameList" style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto;"></div>
+</div>
+
+<!-- Personal task screen (hidden until name selected) -->
+<div id="myTaskScreen" style="display:none;">
+  <div style="padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;">
+    <div id="myAvatar" style="width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0;"></div>
+    <div style="flex:1;min-width:0;">
+      <div id="myName" style="font-size:15px;font-weight:700;"></div>
+      <div id="myMeta" style="font-size:12px;color:var(--muted);margin-top:2px;"></div>
+    </div>
+    <button onclick="clearMyName()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 14px;color:var(--muted);font-size:12px;cursor:pointer;">Change</button>
+  </div>
+
+  <!-- My progress bar -->
+  <div style="padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--border);">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="myProgressBar"></div></div>
+    <div class="progress-text">
+      <span id="myProgressText">0 / 12 tasks</span>
+      <span id="myProgressPct">0%</span>
+    </div>
+  </div>
+
+  <div id="myTaskList" style="padding:16px 20px;display:flex;flex-direction:column;gap:14px;"></div>
+
+  <div style="padding:16px 20px;padding-bottom:30px;">
+    <button onclick="saveMyTasks()" style="width:100%;background:#14532d;border:1px solid #22c55e;border-radius:10px;padding:14px;color:#4ade80;font-size:15px;font-weight:700;cursor:pointer;">
+      💾 Save My Tasks
+    </button>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- PAGE 1: CHECKLIST -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="page" id="page-checklist">
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">SLSSB <span>Social</span> Checklist</div>
+    <div class="date-badge" id="dateBadge"></div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar"></div></div>
+    <div class="progress-text">
+      <span id="progressText">0 / 152 completed</span>
+      <span id="progressPct">0%</span>
+    </div>
+  </div>
+</div>
+
+<div class="filters">
+  <input class="search-box" type="text" placeholder="Search name / district..." id="searchBox" oninput="applyFilters()">
+  <select class="filter-sel" id="supFilter" onchange="applyFilters()"><option value="">All Supervisors</option></select>
+  <select class="filter-sel" id="distFilter" onchange="applyFilters()"><option value="">All Districts</option></select>
+  <button class="btn-filter" id="pendingBtn" onclick="togglePending()">Pending only</button>
+  <button class="btn-reset" onclick="confirmReset()">Reset All</button>
+</div>
+
+<div class="plat-tabs">
+  <div class="plat-tab active" data-p="all" onclick="setPlatTab(this)">All</div>
+  <div class="plat-tab" data-p="fb" onclick="setPlatTab(this)"><span class="plat-dot dot-fb"></span>Facebook</div>
+  <div class="plat-tab" data-p="ig" onclick="setPlatTab(this)"><span class="plat-dot dot-ig"></span>Instagram</div>
+  <div class="plat-tab" data-p="li" onclick="setPlatTab(this)"><span class="plat-dot dot-li"></span>LinkedIn</div>
+  <div class="plat-tab" data-p="yt" onclick="setPlatTab(this)"><span class="plat-dot dot-yt"></span>YouTube</div>
+</div>
+
+<div class="list" id="listContainer"></div>
+<div style="height:60px"></div>
+
+<div class="sup-sheet">
+  <div class="sup-stat"><span class="mini-dot" style="background:var(--fb)"></span><strong id="fbCount">0</strong><span>FB</span></div>
+  <div class="sup-stat"><span class="mini-dot" style="background:var(--ig)"></span><strong id="igCount">0</strong><span>IG</span></div>
+  <div class="sup-stat"><span class="mini-dot" style="background:var(--li)"></span><strong id="liCount">0</strong><span>LI</span></div>
+  <div class="sup-stat"><span class="mini-dot" style="background:var(--yt)"></span><strong id="ytCount">0</strong><span>YT</span></div>
+  <div class="sup-stat" style="margin-left:8px;padding-left:8px;border-left:1px solid var(--border)">
+    <strong id="fullCount">0</strong><span>done</span>
+  </div>
+  <button class="save-btn" onclick="saveDay()">💾 Save Day</button>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- PAGE 2: SUMMARY -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="page" id="page-summary">
+<div class="summary-page">
+  <div class="sum-title">Summary</div>
+  <div class="sum-sub">Saved daily data — automatically grouped by week & month</div>
+
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+    <div class="period-tabs" style="margin-bottom:0;">
+      <div class="period-tab active" onclick="setPeriod('weekly',this)">Weekly</div>
+      <div class="period-tab" onclick="setPeriod('monthly',this)">Monthly</div>
+    </div>
+    <button onclick="exportToExcel()" style="margin-left:auto;background:#14532d;border:1px solid #22c55e;border-radius:8px;padding:9px 18px;color:#4ade80;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:7px;">
+      <span>📥</span> Download Excel
+    </button>
+  </div>
+
+  <div id="summaryContent"></div>
+</div>
+<div style="height:20px"></div>
+</div>
+
+<!-- ═══ PAGE: DAILY REPORT ═══ -->
+<div class="page" id="page-report">
+<div style="padding:16px 20px 80px;">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+    <div>
+      <div style="font-size:16px;font-weight:700;" id="rptTitle">Daily Report</div>
+      <div style="font-size:12px;color:var(--muted);" id="rptDate"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button onclick="exportReportPDF()" style="background:#1a2a4a;border:1px solid #3b5a9a;border-radius:8px;padding:8px 14px;color:#93c5fd;font-size:13px;font-weight:600;cursor:pointer;">📄 PDF</button>
+      <button onclick="exportReportExcel()" style="background:#14532d;border:1px solid #22c55e;border-radius:8px;padding:8px 14px;color:#4ade80;font-size:13px;font-weight:600;cursor:pointer;">📥 Excel</button>
+    </div>
+  </div>
+
+  <!-- Summary stat cards -->
+  <div id="rptStatCards" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;"></div>
+
+  <!-- Platform breakdown -->
+  <div id="rptPlatBreakdown" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:16px;"></div>
+
+  <!-- Supervisor table -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px;">
+    <div style="padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;">Supervisor breakdown</div>
+    <div id="rptSupTable" style="overflow-x:auto;"></div>
+  </div>
+
+  <!-- Complete list -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px;">
+    <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;">
+      <span style="font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;">All members</span>
+      <div style="display:flex;gap:6px;margin-left:auto;">
+        <button onclick="setRptFilter('all')" id="rfAll" style="font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);background:var(--fb);color:#fff;cursor:pointer;">All</button>
+        <button onclick="setRptFilter('done')" id="rfDone" style="font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);cursor:pointer;">Done</button>
+        <button onclick="setRptFilter('pending')" id="rfPending" style="font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);cursor:pointer;">Pending</button>
+      </div>
+    </div>
+    <div id="rptMemberList" style="max-height:400px;overflow-y:auto;"></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══ PAGE: EDIT NAME LIST ═══ -->
+<div class="page" id="page-editlist">
+<div style="padding:16px 20px 80px;">
+
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+    <div style="font-size:16px;font-weight:700;">Edit Name List</div>
+    <button onclick="showAddForm()" style="margin-left:auto;background:#1a3a1a;border:1px solid #2d6a2d;border-radius:8px;padding:8px 16px;color:#4ade80;font-size:13px;font-weight:600;cursor:pointer;">+ Add Person</button>
+  </div>
+
+  <!-- Add / Edit form (hidden by default) -->
+  <div id="editForm" style="display:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px;">
+    <div style="font-size:14px;font-weight:600;margin-bottom:14px;" id="editFormTitle">Add New Person</div>
+    <input type="hidden" id="efNo">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+      <div>
+        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">Name *</label>
+        <input id="efName" type="text" placeholder="Full name" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;">
+      </div>
+      <div>
+        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">Occupation</label>
+        <select id="efOcc" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;">
+          <option>SCO</option><option>CO</option><option>DO</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">District *</label>
+        <input id="efDist" type="text" placeholder="District" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;">
+      </div>
+      <div>
+        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">Supervisor</label>
+        <input id="efSup" type="text" placeholder="Supervisor name" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;">
+      </div>
+      <div>
+        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">Phone</label>
+        <input id="efPhone" type="text" placeholder="Phone number" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button onclick="cancelEdit()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 16px;color:var(--muted);font-size:13px;cursor:pointer;">Cancel</button>
+      <button onclick="savePerson()" style="background:var(--fb);border:none;border-radius:8px;padding:8px 20px;color:#fff;font-size:13px;font-weight:600;cursor:pointer;">Save</button>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <input type="text" id="editSearch" placeholder="Search name / district..." oninput="renderEditList()"
+    style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 14px;color:var(--text);font-size:14px;margin-bottom:12px;">
+
+  <!-- People list -->
+  <div id="editPeopleList" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+  <div style="margin-top:14px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);font-size:12px;color:var(--muted);">
+    Changes are saved in your browser. To make permanent changes, update the source file.
+  </div>
+</div>
+</div>
+
+
+<script>
+// ═══════════════════ DATA ═══════════════════
+const PEOPLE=[{"no":1,"sup":"SAKUNTHALA KARUNARATHNE","occ":"SCO","district":"COLOMBO","name":"D.M.S.K.K.DASANAYAKA","phone":"076-1404675"},{"no":2,"sup":"SAKUNTHALA KARUNARATHNE","occ":"SCO","district":"HAMBANTOTA","name":"K.G.A.CHANDRAMALANI","phone":"071-4492096"},{"no":3,"sup":"SAKUNTHALA KARUNARATHNE","occ":"SCO","district":"KEGALLE","name":"Y.H.M.SIRIYALATHA","phone":"076-1042612"},{"no":4,"sup":"SAKUNTHALA KARUNARATHNE","occ":"SCO","district":"NUWARA ELIYA","name":"U.G.M.D.JAYALATH","phone":"076-1404673"},{"no":5,"sup":"SAKUNTHALA KARUNARATHNE","occ":"SCO","district":"KURUNEGALA","name":"H.K.M.R.DISSANAYAKA","phone":"076-1404661"},{"no":6,"sup":"SAKUNTHALA KARUNARATHNE","occ":"SCO","district":"BADULLE","name":"M.V.A.T.HASANKA","phone":"076-1404677"},{"no":7,"sup":"SAKUNTHALA KARUNARATHNE","occ":"SCO","district":"AMPARA","name":"S.T.SUDAKARAN","phone":"076-1404681"},{"no":8,"sup":"SAKUNTHALA KARUNARATHNE","occ":"SCO","district":"JAFFNA","name":"P.PRATHEEPAN","phone":"077-6071954"},{"no":9,"sup":"SAKUNTHALA KARUNARATHNE","occ":"CO","district":"COLOMBO","name":"H.AI.B.PERERA","phone":"071-2578872"},{"no":10,"sup":"SAKUNTHALA KARUNARATHNE","occ":"CO","district":"COLOMBO","name":"SANDUNI PERIS","phone":"071-7757564"},{"no":11,"sup":"WASANA","occ":"CO","district":"GAMPAHA","name":"NILANTHI EKANAYAKE","phone":"077-6369134"},{"no":12,"sup":"WASANA","occ":"CO","district":"KALUTARA","name":"U.GS.ANUSHKA","phone":"077-8767319"},{"no":13,"sup":"WASANA","occ":"CO","district":"GALLE","name":"S.P.NISHADI","phone":"077-6114204"},{"no":14,"sup":"WASANA","occ":"CO","district":"MATARA","name":"B.G.AMILA","phone":"071-4437601"},{"no":15,"sup":"WASANA","occ":"CO","district":"HAMBANTOTA","name":"K.M.D.BANDARA","phone":"070-6404663"},{"no":16,"sup":"WASANA","occ":"CO","district":"RATNAPURA","name":"M.D.C.S.HEMACHANDRA","phone":"077-3685026"},{"no":17,"sup":"WASANA","occ":"CO","district":"KEGALLE","name":"SASHIKALA MADHUSHANI","phone":"070-3980187"},{"no":18,"sup":"WASANA","occ":"CO","district":"KANDY","name":"RASIKA SANJILA SENEVIRATHNE","phone":"076-1404676"},{"no":19,"sup":"WASANA","occ":"CO","district":"KANDY","name":"S.D.S.R.D.DISSANAYAKA","phone":"071-1100209"},{"no":20,"sup":"WASANA","occ":"CO","district":"MATALE","name":"DINANKA MIHIRANI","phone":"076-0355373"},{"no":21,"sup":"PRASANGI","occ":"CO","district":"NUWARA ELIYA","name":"K.PUGANESHWARAN","phone":"071-3426406"},{"no":22,"sup":"PRASANGI","occ":"CO","district":"KURUNEGALA","name":"H.M.P.BANDARA","phone":"071-1867533"},{"no":23,"sup":"PRASANGI","occ":"CO","district":"KURUNEGALA","name":"S.P.A.SEWWANDI","phone":"076-1404695"},{"no":24,"sup":"PRASANGI","occ":"CO","district":"PUTTALAMA","name":"K.H.NIMASHA RATHNASIRI","phone":"076-0197379"},{"no":25,"sup":"PRASANGI","occ":"CO","district":"BADULLE","name":"H.K.D.R.CHANDRASEKARA","phone":"077-7548898"},{"no":26,"sup":"PRASANGI","occ":"CO","district":"MONARAGALA","name":"A.M.SURAWEERA","phone":"071-4437628"},{"no":27,"sup":"PRASANGI","occ":"CO","district":"ANURADHAPURA","name":"I.A.CHINTHAKA KUMARA","phone":"076-1404662"},{"no":28,"sup":"PRASANGI","occ":"CO","district":"POLONNARUWA","name":"R.D.RANASINGHE","phone":"076-0193510"},{"no":29,"sup":"PRASANGI","occ":"CO","district":"BATICALOA","name":"B.SAGIGA","phone":"076-1398480"},{"no":30,"sup":"PRASANGI","occ":"CO","district":"BATICALOA","name":"Y.M.INIGO","phone":"076-9292151"},{"no":31,"sup":"MADUSHANI","occ":"CO","district":"MANNAR","name":"A.M.FARAN","phone":"076-0954037"},{"no":32,"sup":"MADUSHANI","occ":"CO","district":"MULAITIVU","name":"K.SANJEEWAN","phone":"077-0719241"},{"no":33,"sup":"MADUSHANI","occ":"CO","district":"JAFFNA","name":"T.SHANKAR","phone":"076-3100224"},{"no":34,"sup":"MADUSHANI","occ":"DO","district":"AMPARA","name":"Mr. M.M.M.Musfique","phone":"774479314"},{"no":35,"sup":"MADUSHANI","occ":"DO","district":"AMPARA","name":"Mr. M.H.M.Shifan","phone":"778828035"},{"no":36,"sup":"MADUSHANI","occ":"DO","district":"AMPARA","name":"Mr. N.Srithas","phone":"777277221"},{"no":37,"sup":"MADUSHANI","occ":"DO","district":"AMPARA","name":"Mr. K.R.M.Rifath","phone":"776755957"},{"no":38,"sup":"MADUSHANI","occ":"DO","district":"AMPARA","name":"Mr. S.Thineshkumar","phone":"776957735"},{"no":39,"sup":"MADUSHANI","occ":"DO","district":"AMPARA","name":"Mrs. A.Tharmatheepa","phone":"778486846"},{"no":40,"sup":"MADUSHANI","occ":"DO","district":"AMPARA","name":"Mrs. M.B.Fathima Rihana","phone":"766093884"},{"no":41,"sup":"ISHANI","occ":"DO","district":"AMPARA","name":"Mrs. A.Annaledsumy","phone":"774159211"},{"no":42,"sup":"ISHANI","occ":"DO","district":"AMPARA","name":"Mr. S.Yogarasa","phone":"771275691"},{"no":43,"sup":"ISHANI","occ":"DO","district":"ANURADHAPURA","name":"W.M.N.H.KUMARI","phone":"761305561"},{"no":44,"sup":"ISHANI","occ":"DO","district":"BADULLA","name":"Ms.D.M.P.KUMARI","phone":"775472219"},{"no":45,"sup":"ISHANI","occ":"DO","district":"BADULLA","name":"Ms.S.J.M.A.O.L.SAMARAKOON","phone":"766525609"},{"no":46,"sup":"ISHANI","occ":"DO","district":"BADULLA","name":"Mr.R.M.C.RATHNAYAKA","phone":"741361441"},{"no":47,"sup":"ISHANI","occ":"DO","district":"BADULLA","name":"Ms.S.D.N.SAJEEWANI","phone":"763419098"},{"no":48,"sup":"ISHANI","occ":"DO","district":"BADULLA","name":"Mr.R.M.P. VIDUSHAN RAJAPAKSHA","phone":"775575808"},{"no":49,"sup":"ISHANI","occ":"DO","district":"BADULLA","name":"Ms. R.NIROJANI (MATI. LEAVE)","phone":"779427919"},{"no":50,"sup":"ISHANI","occ":"DO","district":"BADULLA","name":"Ms. Y.M.T.N.WEERAWICKRAMA","phone":"778934537"},{"no":51,"sup":"DARSHI","occ":"DO","district":"BATTICALOA","name":"Mrs.N.Sara Noyalin","phone":"764853567"},{"no":52,"sup":"DARSHI","occ":"DO","district":"BATTICALOA","name":"Mr.A.Roomy","phone":"776503012"},{"no":53,"sup":"DARSHI","occ":"DO","district":"BATTICALOA","name":"Mrs.Mufeetha Lameer Ahamed Lebbe","phone":"778574514"},{"no":54,"sup":"DARSHI","occ":"DO","district":"BATTICALOA","name":"Mr.V.Sujithan","phone":"767770895"},{"no":55,"sup":"DARSHI","occ":"DO","district":"BATTICALOA","name":"Mr.S.Nawash","phone":"775249100"},{"no":56,"sup":"DARSHI","occ":"DO","district":"COLOMBO","name":"G.G.C.J. Perera","phone":"775810936"},{"no":57,"sup":"DARSHI","occ":"DO","district":"COLOMBO","name":"B.A.R.S. Balasooriya","phone":"767057837"},{"no":58,"sup":"DARSHI","occ":"DO","district":"COLOMBO","name":"P.A. Iroshani","phone":"776453672"},{"no":59,"sup":"DARSHI","occ":"DO","district":"COLOMBO","name":"K.S.U. Perera","phone":"771554297"},{"no":60,"sup":"DARSHI","occ":"DO","district":"COLOMBO","name":"M.R.T.U.Dharmadasa","phone":"776975390"},{"no":61,"sup":"MADUSHANKA","occ":"DO","district":"COLOMBO","name":"M.P.Chandrasena","phone":"767433881"},{"no":62,"sup":"MADUSHANKA","occ":"DO","district":"GALLE","name":"S.M.WICKRAMAGE","phone":"769390111"},{"no":63,"sup":"MADUSHANKA","occ":"DO","district":"GALLE","name":"J.G.N.SHAYAMALI","phone":"716719921"},{"no":64,"sup":"MADUSHANKA","occ":"DO","district":"GALLE","name":"W.T.R.GURUGEDARA","phone":"764044321"},{"no":65,"sup":"MADUSHANKA","occ":"DO","district":"GALLE","name":"H.H.N.C.H.HEWAGE","phone":"775403795"},{"no":66,"sup":"MADUSHANKA","occ":"DO","district":"GALLE","name":"D.M.T.M.DISSANAYAKA","phone":"763163635"},{"no":67,"sup":"MADUSHANKA","occ":"DO","district":"GALLE","name":"H.P.R.THARAKA","phone":"774983168"},{"no":68,"sup":"MADUSHANKA","occ":"DO","district":"GALLE","name":"P.T.S.DARSHI","phone":"764012219"},{"no":69,"sup":"MADUSHANKA","occ":"DO","district":"GALLE","name":"P.P.AMALI MAHESHIKA","phone":"761958089"},{"no":70,"sup":"MADUSHANKA","occ":"DO","district":"GALLE","name":"H.W.M.S.SWARNAMALI","phone":"770062128"},{"no":71,"sup":"CHATHURANGI","occ":"DO","district":"GALLE","name":"A.U.P. DE SOYZA","phone":"769068845"},{"no":72,"sup":"CHATHURANGI","occ":"DO","district":"GALLE","name":"G.K.T.N.VIJAYANANDA","phone":"762742244"},{"no":73,"sup":"CHATHURANGI","occ":"DO","district":"GALLE","name":"T.D.EKANAYAKA","phone":"772107039"},{"no":74,"sup":"CHATHURANGI","occ":"DO","district":"GALLE","name":"A.P.MADHUSHANI DAYARATHNA","phone":"776024676"},{"no":75,"sup":"CHATHURANGI","occ":"DO","district":"GAMPAHA","name":"W.N.L.Ariyarathna","phone":"762565346"},{"no":76,"sup":"CHATHURANGI","occ":"DO","district":"GAMPAHA","name":"M.J.F.Naleefa","phone":"770636521"},{"no":77,"sup":"CHATHURANGI","occ":"DO","district":"GAMPAHA","name":"K.P.Chandana","phone":"772808896"},{"no":78,"sup":"CHATHURANGI","occ":"DO","district":"GAMPAHA","name":"A.A.P.Wanasinghe","phone":"758084778"},{"no":79,"sup":"CHATHURANGI","occ":"DO","district":"GAMPAHA","name":"W.D.M.R.Rohanapura","phone":"760850338"},{"no":80,"sup":"CHATHURANGI","occ":"DO","district":"GAMPAHA","name":"K.A.I.R.Pushpakumari","phone":"763861935"},{"no":81,"sup":"ANUSHA","occ":"DO","district":"HAMBANTOTA","name":"S.A.R.D.K.Jayasingha","phone":"772992683"},{"no":82,"sup":"ANUSHA","occ":"DO","district":"HAMBANTOTA","name":"W.P.Ishara Krishmali","phone":"740403807"},{"no":83,"sup":"ANUSHA","occ":"DO","district":"HAMBANTOTA","name":"W.G.D.Maduwanthi","phone":"770695824"},{"no":84,"sup":"ANUSHA","occ":"DO","district":"JAFNA","name":"S.Tamilini","phone":"767590933"},{"no":85,"sup":"ANUSHA","occ":"DO","district":"JAFNA","name":"S.Lokanithiya","phone":"775241320"},{"no":86,"sup":"ANUSHA","occ":"DO","district":"JAFNA","name":"M.Mithuran","phone":"777248085"},{"no":87,"sup":"ANUSHA","occ":"DO","district":"JAFNA","name":"S.Karunya","phone":"760134422"},{"no":88,"sup":"ANUSHA","occ":"DO","district":"JAFNA","name":"S.Nitharsini","phone":"773931072"},{"no":89,"sup":"ANUSHA","occ":"DO","district":"JAFNA","name":"D.Loyana","phone":"774087456"},{"no":90,"sup":"ANUSHA","occ":"DO","district":"JAFNA","name":"N.Sukitha","phone":"772810813"},{"no":91,"sup":"SACHINI","occ":"DO","district":"JAFNA","name":"V.Aparna","phone":"776431000"},{"no":92,"sup":"SACHINI","occ":"DO","district":"JAFNA","name":"K.Varunathaas","phone":"772247552"},{"no":93,"sup":"SACHINI","occ":"DO","district":"JAFNA","name":"K.Sutharmini","phone":"765993744"},{"no":94,"sup":"SACHINI","occ":"DO","district":"JAFNA","name":"K.Sharmila","phone":"763112766"},{"no":95,"sup":"SACHINI","occ":"DO","district":"JAFNA","name":"J.S.Mary sweetsini","phone":"763542673"},{"no":96,"sup":"SACHINI","occ":"DO","district":"JAFNA","name":"A.Gowsiya","phone":"772994801"},{"no":97,"sup":"SACHINI","occ":"DO","district":"JAFNA","name":"S.Raida","phone":"776101994"},{"no":98,"sup":"SACHINI","occ":"DO","district":"JAFNA","name":"J.Viveka","phone":"776794109"},{"no":99,"sup":"SACHINI","occ":"DO","district":"JAFNA","name":"S.Saji meera","phone":"766609593"},{"no":100,"sup":"SACHINI","occ":"DO","district":"KANDY","name":"U.P.G.S.S.JAYSEKARA","phone":"774984156"},{"no":101,"sup":"THANUJA","occ":"DO","district":"KANDY","name":"K.L.S.N.K.LIYANAGE","phone":"776712294"},{"no":102,"sup":"THANUJA","occ":"DO","district":"KANDY","name":"H.M.C.D.HERATH","phone":"766475129"},{"no":103,"sup":"THANUJA","occ":"DO","district":"KANDY","name":"K.M.D.DAMAYANTHI","phone":"760781226"},{"no":104,"sup":"THANUJA","occ":"DO","district":"KANDY","name":"A.M.G.C.N.K.THILAKARATHNA","phone":"762113011"},{"no":105,"sup":"THANUJA","occ":"DO","district":"KANDY","name":"W.H.M.NALANI FERNANDO","phone":"770244023"},{"no":106,"sup":"THANUJA","occ":"DO","district":"KEGALLE","name":"N.W.D.B.CHANDRASENA","phone":"776102997"},{"no":107,"sup":"THANUJA","occ":"DO","district":"KEGALLE","name":"V P N J V PATHIRAJA","phone":"775181013"},{"no":108,"sup":"THANUJA","occ":"DO","district":"KEGALLE","name":"D.M.S.WEERASEKARA","phone":"778495385"},{"no":109,"sup":"THANUJA","occ":"DO","district":"KEGALLE","name":"N.G.D.M. WIMALASIRI","phone":"712094800"},{"no":110,"sup":"THANUJA","occ":"DO","district":"KILINOCHCHI","name":"A.Jasintha","phone":"743947724"},{"no":111,"sup":"NUWAN","occ":"DO","district":"KILINOCHCHI","name":"N.Abinaya","phone":"773658187"},{"no":112,"sup":"NUWAN","occ":"DO","district":"KILINOCHCHI","name":"P.Amuthiny","phone":"775392472"},{"no":113,"sup":"NUWAN","occ":"DO","district":"KILINOCHCHI","name":"K.Tharshika","phone":"773276127"},{"no":114,"sup":"NUWAN","occ":"DO","district":"KURUNEGALA","name":"L.M.M UDAYANGANI","phone":"779231527"},{"no":115,"sup":"NUWAN","occ":"DO","district":"KURUNEGALA","name":"H.M.C.K.K.HERATH","phone":"765422655"},{"no":116,"sup":"NUWAN","occ":"DO","district":"KURUNEGALA","name":"W.M.ASHA DILRUKSHI","phone":"761805512"},{"no":117,"sup":"NUWAN","occ":"DO","district":"KURUNEGALA","name":"H.T.S.RATHNAYAKA","phone":"761905311"},{"no":118,"sup":"NUWAN","occ":"DO","district":"KURUNEGALA","name":"W.M.D.S.WASALA","phone":"762396764"},{"no":119,"sup":"NUWAN","occ":"DO","district":"KURUNEGALA","name":"H.P. WASANA JEEWANTHI HERATH","phone":"778961101"},{"no":120,"sup":"NUWAN","occ":"DO","district":"KURUNEGALA","name":"J.M.G.D.JAYASINGHE","phone":"766870784"},{"no":121,"sup":"DILHANI","occ":"DO","district":"MANNAR","name":"I.MARIYA SUBASHINI (PUB.AD.DO)","phone":"776188174"},{"no":122,"sup":"DILHANI","occ":"DO","district":"MANNAR","name":"MARIYA VENISTELA PERINPANAYAGAM","phone":"765811095"},{"no":123,"sup":"DILHANI","occ":"DO","district":"MANNAR","name":"S.D.MERLIN DIAS (MSO)","phone":"767252785"},{"no":124,"sup":"DILHANI","occ":"DO","district":"MATALE","name":"I.A.A.PRIYADARSHANI","phone":"775000144"},{"no":125,"sup":"DILHANI","occ":"DO","district":"MATARA","name":"A.G.MADHUKA","phone":"765553420"},{"no":126,"sup":"DILHANI","occ":"DO","district":"MATARA","name":"N.G.C.KUMARI","phone":"773324311"},{"no":127,"sup":"DILHANI","occ":"DO","district":"MATARA","name":"N.A.N.WIMALAJEEWA","phone":"764458669"},{"no":128,"sup":"DILHANI","occ":"DO","district":"MATARA","name":"R.R.NANAYAKKARA","phone":"773072177"},{"no":129,"sup":"DILHANI","occ":"DO","district":"MATARA","name":"H.B.M.UDAYANGA","phone":"742607175"},{"no":130,"sup":"DILHANI","occ":"DO","district":"MATARA","name":"W.D.H.MADHUWANTHI","phone":"761660046"},{"no":131,"sup":"JANANI","occ":"DO","district":"MONARAGALA","name":"H.A.D.W.P.K.HORADAGODA","phone":"743947715"},{"no":132,"sup":"JANANI","occ":"DO","district":"MONARAGALA","name":"K.M.I.RANSAMALI","phone":"772500127"},{"no":133,"sup":"JANANI","occ":"DO","district":"MONARAGALA","name":"R.M.P.N.RATHNAYAKA","phone":"776878075"},{"no":134,"sup":"JANANI","occ":"DO","district":"MULLITIVE","name":"V.STEPNI","phone":"776761339"},{"no":135,"sup":"JANANI","occ":"DO","district":"MULLITIVE","name":"P.MATHUJA","phone":"761877738"},{"no":136,"sup":"JANANI","occ":"DO","district":"MULLITIVE","name":"T.MATHANJAJ","phone":"772882240"},{"no":137,"sup":"JANANI","occ":"DO","district":"MULLITIVE","name":"S.JUVAVATHANY","phone":"773471404"},{"no":138,"sup":"JANANI","occ":"DO","district":"MULLITIVE","name":"K.SUTHARSAN","phone":"778556066"},{"no":139,"sup":"JANANI","occ":"DO","district":"MULLITIVE","name":"R.SARUKA","phone":"771818453"},{"no":140,"sup":"JANANI","occ":"DO","district":"NUWARAELIYA","name":"P.W.N.K SIRIWARDHANA","phone":"743947711"},{"no":141,"sup":"SANJANI","occ":"DO","district":"NUWARAELIYA","name":"S.SARMILA","phone":"742406360"},{"no":142,"sup":"SANJANI","occ":"DO","district":"NUWARAELIYA","name":"S.H.A RANSIKA","phone":"766580224"},{"no":143,"sup":"SANJANI","occ":"DO","district":"NUWARAELIYA","name":"A.G.R JAYAMALI","phone":"766643737"},{"no":144,"sup":"SANJANI","occ":"DO","district":"RATNAPURA","name":"H.W.I.L.Hendawitharana","phone":"776568608"},{"no":145,"sup":"SANJANI","occ":"DO","district":"RATNAPURA","name":"I.RM.L Madushani","phone":"761535373"},{"no":146,"sup":"SANJANI","occ":"DO","district":"RATNAPURA","name":"H.A.C.P Hettiarachchi","phone":"077 6315035"},{"no":147,"sup":"SANJANI","occ":"DO","district":"RATNAPURA","name":"D.M.M.Priyadarshani Dasanayaka","phone":"074 1780438"},{"no":148,"sup":"SANJANI","occ":"DO","district":"TRINCOMALEE","name":"M.A.M.RASMY","phone":"768178269"},{"no":149,"sup":"SANJANI","occ":"DO","district":"VAVUNIYA","name":"K.SIVAKUMARY","phone":"778406255"},{"no":150,"sup":"SANJANI","occ":"DO","district":"VAVUNIYA","name":"T.RAGEEGAA","phone":"774192233"},{"no":151,"sup":"SANJANI","occ":"DO","district":"VAVUNIYA","name":"S.SANSIKA","phone":"766422709"},{"no":152,"sup":"SANJANI","occ":"DO","district":"VAVUNIYA","name":"S.VIJITHARAN","phone":"775732449"}];
+
+const PLATFORMS=[{key:'fb',label:'Facebook',cls:'fb-btn',color:'#1877F2',dotCls:'dot-fb'},{key:'ig',label:'Instagram',cls:'ig-btn',color:'#E1306C',dotCls:'dot-ig'},{key:'li',label:'LinkedIn',cls:'li-btn',color:'#0A66C2',dotCls:'dot-li'},{key:'yt',label:'YouTube',cls:'yt-btn',color:'#FF0000',dotCls:'dot-yt'}];
+const ACTIONS=['Like','Comment','Share'];
+const TOTAL_ACTIONS=12;
+const TODAY=new Date().toISOString().slice(0,10);
+const DAY_KEY='slssb_day_'+TODAY;
+const HISTORY_KEY='slssb_history';
+
+let checks={};
+let pendingOnly=false;
+let activePlat='all';
+let activePeriod='weekly';
+
+
+// ═══════════════════ MY TASKS (PERSONAL VIEW) ═══════════════════
+const MY_NAME_KEY = 'slssb_myname';
+let myPersonNo = null;
+
+function initMyTasks() {
+  document.getElementById('myDateBadge').textContent =
+    new Date().toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+
+  // Restore saved name
+  const saved = localStorage.getItem(MY_NAME_KEY);
+  if (saved) {
+    const p = PEOPLE.find(x => x.no == saved);
+    if (p) { selectMyName(p); return; }
+  }
+  renderNameList('');
+}
+
+function filterNames() {
+  renderNameList(document.getElementById('nameSearchBox').value);
+}
+
+function renderNameList(q) {
+  const list = document.getElementById('nameList');
+  const lower = q.toLowerCase();
+  const filtered = PEOPLE.filter(p =>
+    !lower || p.name.toLowerCase().includes(lower) ||
+    p.district.toLowerCase().includes(lower) ||
+    p.sup.toLowerCase().includes(lower)
+  );
+  if (!filtered.length) {
+    list.innerHTML = '<div style="text-align:center;color:var(--muted);padding:30px;">No results found</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(p => {
+    const done = personDoneCount(p.no);
+    const isDone = done === TOTAL_ACTIONS;
+    const isPartial = done > 0 && !isDone;
+    const statusColor = isDone ? '#22c55e' : isPartial ? '#f59e0b' : 'var(--muted)';
+    return `<div onclick="selectMyName(PEOPLE.find(x=>x.no===${p.no}))"
+      style="background:var(--surface);border:1px solid var(--border);border-radius:10px;
+             padding:12px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;
+             transition:border-color .2s;"
+      onmouseover="this.style.borderColor='#4b5280'"
+      onmouseout="this.style.borderColor='var(--border)'">
+      <div style="width:36px;height:36px;border-radius:50%;background:${getAvatarColor(p.name)};
+                  display:flex;align-items:center;justify-content:center;
+                  font-weight:700;font-size:13px;color:#fff;flex-shrink:0;">
+        ${getInitials(p.name)}
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;">${p.occ} · ${p.district} · ${p.sup}</div>
+      </div>
+      <div style="font-family:'DM Mono',monospace;font-size:12px;font-weight:600;color:${statusColor};flex-shrink:0;">
+        ${done}/${TOTAL_ACTIONS}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectMyName(p) {
+  if (!p) return;
+  myPersonNo = p.no;
+  localStorage.setItem(MY_NAME_KEY, p.no);
+
+  // Show task screen
+  document.getElementById('nameSelectScreen').style.display = 'none';
+  document.getElementById('myTaskScreen').style.display = 'block';
+
+  // Set avatar & info
+  const av = document.getElementById('myAvatar');
+  av.style.background = getAvatarColor(p.name);
+  av.style.color = '#fff';
+  av.textContent = getInitials(p.name);
+  document.getElementById('myName').textContent = p.name;
+  document.getElementById('myMeta').textContent = p.occ + ' · ' + p.district + ' · Supervisor: ' + p.sup;
+
+  renderMyTasks(p.no);
+}
+
+function clearMyName() {
+  myPersonNo = null;
+  localStorage.removeItem(MY_NAME_KEY);
+  document.getElementById('nameSelectScreen').style.display = 'block';
+  document.getElementById('myTaskScreen').style.display = 'none';
+  document.getElementById('nameSearchBox').value = '';
+  renderNameList('');
+}
+
+function renderMyTasks(no) {
+  const list = document.getElementById('myTaskList');
+  const platColors = {fb:'#1877F2',ig:'#E1306C',li:'#0A66C2',yt:'#FF0000'};
+
+  list.innerHTML = PLATFORMS.map(pl => {
+    const actBtns = ACTIONS.map(a => {
+      const checked = checks[no]?.[pl.key]?.[a] || false;
+      return `<button class="action-btn ${pl.cls}${checked?' checked':''}"
+        onclick="toggleMy(${no},'${pl.key}','${a}',this)"
+        style="flex:1;justify-content:center;padding:12px 8px;font-size:14px;">
+        <span class="tick" style="margin-right:4px;">✓</span>${a}
+      </button>`;
+    }).join('');
+
+    const platDone = ACTIONS.filter(a => checks[no]?.[pl.key]?.[a]).length;
+    const platPct = Math.round(platDone / ACTIONS.length * 100);
+
+    return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;">
+      <div style="padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);">
+        <div style="width:10px;height:10px;border-radius:50%;background:${platColors[pl.key]};"></div>
+        <div style="font-size:14px;font-weight:700;">${pl.label}</div>
+        <div style="margin-left:auto;font-family:'DM Mono',monospace;font-size:12px;
+          color:${platDone===3?'#22c55e':'var(--muted)'};">${platDone}/3</div>
+      </div>
+      <div style="padding:12px 16px;">
+        <div style="display:flex;gap:8px;">${actBtns}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  updateMyProgress(no);
+}
+
+function toggleMy(no, plat, action, btn) {
+  checks[no][plat][action] = !checks[no][plat][action];
+  btn.classList.toggle('checked', checks[no][plat][action]);
+  autoSave();
+  updateMyProgress(no);
+
+  // Re-render just the platform section to update count
+  renderMyTasks(no);
+
+  // Also sync supervisor view card if loaded
+  const card = document.getElementById('card-' + no);
+  if (card) {
+    const done = personDoneCount(no);
+    card.classList.remove('done','partial');
+    if (done === TOTAL_ACTIONS) card.classList.add('done');
+    else if (done > 0) card.classList.add('partial');
+    const pill = card.querySelector('.status-pill');
+    if (pill) pill.textContent = done + '/' + TOTAL_ACTIONS;
+  }
+  updateStats();
+}
+
+function updateMyProgress(no) {
+  const done = personDoneCount(no);
+  const pct = Math.round(done / TOTAL_ACTIONS * 100);
+  document.getElementById('myProgressBar').style.width = pct + '%';
+  document.getElementById('myProgressText').textContent = done + ' / ' + TOTAL_ACTIONS + ' tasks';
+  document.getElementById('myProgressPct').textContent = pct + '%';
+}
+
+function saveMyTasks() {
+  autoSave();
+  saveDay();
+  const btn = document.querySelector('#myTaskScreen button');
+  btn.textContent = '✅ Saved!';
+  setTimeout(() => btn.textContent = '💾 Save My Tasks', 1800);
+}
+
+
+// ═══════════════════ DAILY REPORT ═══════════════════
+const PEOPLE_KEY = 'slssb_people_custom';
+let rptFilter = 'all';
+
+function getPeople() {
+  try {
+    const s = localStorage.getItem(PEOPLE_KEY);
+    if (s) return JSON.parse(s);
+  } catch(e) {}
+  return null;
+}
+
+function setRptFilter(f) {
+  rptFilter = f;
+  document.querySelectorAll('[id^="rf"]').forEach(b => {
+    b.style.background = 'var(--surface2)'; b.style.color = 'var(--muted)';
+  });
+  document.getElementById('rf' + f.charAt(0).toUpperCase() + f.slice(1)).style.background = 'var(--fb)';
+  document.getElementById('rf' + f.charAt(0).toUpperCase() + f.slice(1)).style.color = '#fff';
+  renderReportMemberList();
+}
+
+function renderReport() {
+  const d = new Date();
+  document.getElementById('rptTitle').textContent = 'Daily Report — ' + d.toLocaleDateString('en-GB', {day:'2-digit',month:'long',year:'numeric'});
+  document.getElementById('rptDate').textContent = d.toLocaleDateString('en-GB', {weekday:'long'});
+
+  const people = getPeople() || PEOPLE;
+  let fb=0,ig=0,li=0,yt=0,full=0,partial=0;
+  people.forEach(p => {
+    const d = personDoneCount(p.no);
+    if (d === TOTAL_ACTIONS) full++;
+    else if (d > 0) partial++;
+    PLATFORMS.forEach(pl => ACTIONS.forEach(a => {
+      if (checks[p.no]?.[pl.key]?.[a]) {
+        if(pl.key==='fb')fb++; if(pl.key==='ig')ig++;
+        if(pl.key==='li')li++; if(pl.key==='yt')yt++;
+      }
+    }));
+  });
+  const total = people.length;
+  const pending = total - full - partial;
+
+  // Stat cards
+  const cards = [
+    {label:'Total members', val:total, color:'#60a5fa'},
+    {label:'Fully completed', val:full, color:'#4ade80'},
+    {label:'In progress', val:partial, color:'#fbbf24'},
+    {label:'Not started', val:pending, color:'#f87171'},
+    {label:'Completion rate', val:Math.round(full/total*100)+'%', color:'#a78bfa'},
+    {label:'Total actions', val:fb+ig+li+yt, color:'#34d399'},
+  ];
+  document.getElementById('rptStatCards').style.gridTemplateColumns = 'repeat(3,1fr)';
+  document.getElementById('rptStatCards').innerHTML = cards.map(c =>
+    `<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">${c.label}</div>
+      <div style="font-size:22px;font-weight:700;font-family:'DM Mono',monospace;color:${c.color};">${c.val}</div>
+    </div>`
+  ).join('');
+
+  // Platform breakdown
+  document.getElementById('rptPlatBreakdown').innerHTML =
+    '<div style="font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;">Platform actions</div>' +
+    [{k:'fb',l:'Facebook',c:'#1877F2',v:fb},{k:'ig',l:'Instagram',c:'#E1306C',v:ig},{k:'li',l:'LinkedIn',c:'#0A66C2',v:li},{k:'yt',l:'YouTube',c:'#FF0000',v:yt}].map(p => {
+      const max = Math.max(fb,ig,li,yt,1);
+      const w = Math.round(p.v/max*100);
+      return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <div style="width:9px;height:9px;border-radius:50%;background:${p.c};flex-shrink:0;"></div>
+        <div style="font-size:13px;width:80px;flex-shrink:0;">${p.l}</div>
+        <div style="flex:1;height:20px;background:var(--surface2);border-radius:4px;overflow:hidden;">
+          <div style="height:100%;background:${p.c};width:${w}%;border-radius:4px;display:flex;align-items:center;padding-left:6px;">
+            ${w > 15 ? '<span style="font-size:11px;color:#fff;font-weight:600;">'+p.v+'</span>' : ''}
+          </div>
+        </div>
+        <div style="font-size:12px;font-family:DM Mono,monospace;color:var(--muted);width:30px;text-align:right;">${p.v}</div>
+      </div>`;
+    }).join('');
+
+  // Supervisor table
+  const supMap = {};
+  people.forEach(p => {
+    const s = p.sup || '—';
+    if (!supMap[s]) supMap[s] = {total:0, done:0, fb:0, ig:0, li:0, yt:0};
+    supMap[s].total++;
+    const dc = personDoneCount(p.no);
+    if (dc === TOTAL_ACTIONS) supMap[s].done++;
+    PLATFORMS.forEach(pl => ACTIONS.forEach(a => {
+      if (checks[p.no]?.[pl.key]?.[a]) supMap[s][pl.key]++;
+    }));
+  });
+
+  const rows = Object.entries(supMap).sort((a,b) => b[1].done - a[1].done).map(([sup, d]) => {
+    const pct = Math.round(d.done/d.total*100);
+    return `<tr style="border-top:1px solid var(--border);">
+      <td style="padding:9px 14px;font-size:13px;font-weight:600;">${sup}</td>
+      <td style="padding:9px 14px;font-size:12px;text-align:center;color:var(--muted);">${d.total}</td>
+      <td style="padding:9px 14px;font-size:12px;text-align:center;color:#4ade80;">${d.done}</td>
+      <td style="padding:9px 14px;font-size:12px;text-align:center;color:#1877F2;">${d.fb}</td>
+      <td style="padding:9px 14px;font-size:12px;text-align:center;color:#E1306C;">${d.ig}</td>
+      <td style="padding:9px 14px;font-size:12px;text-align:center;color:#0A66C2;">${d.li}</td>
+      <td style="padding:9px 14px;font-size:12px;text-align:center;color:#FF0000;">${d.yt}</td>
+      <td style="padding:9px 14px;">
+        <div style="font-size:12px;font-weight:600;color:${pct===100?'#4ade80':pct>50?'#fbbf24':'#f87171'};">${pct}%</div>
+        <div style="height:3px;background:var(--surface2);border-radius:2px;margin-top:3px;">
+          <div style="height:100%;background:${pct===100?'#22c55e':pct>50?'#f59e0b':'#ef4444'};width:${pct}%;border-radius:2px;"></div>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('rptSupTable').innerHTML = `
+    <table style="width:100%;border-collapse:collapse;">
+      <thead><tr style="background:var(--surface2);">
+        <th style="padding:9px 14px;text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Supervisor</th>
+        <th style="padding:9px 14px;text-align:center;font-size:11px;color:var(--muted);">Team</th>
+        <th style="padding:9px 14px;text-align:center;font-size:11px;color:#4ade80;">Done</th>
+        <th style="padding:9px 14px;text-align:center;font-size:11px;color:#1877F2;">FB</th>
+        <th style="padding:9px 14px;text-align:center;font-size:11px;color:#E1306C;">IG</th>
+        <th style="padding:9px 14px;text-align:center;font-size:11px;color:#0A66C2;">LI</th>
+        <th style="padding:9px 14px;text-align:center;font-size:11px;color:#FF0000;">YT</th>
+        <th style="padding:9px 14px;text-align:left;font-size:11px;color:var(--muted);">% Done</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+
+  renderReportMemberList();
+}
+
+function renderReportMemberList() {
+  const people = getPeople() || PEOPLE;
+  let filtered = people;
+  if (rptFilter === 'done') filtered = people.filter(p => personDoneCount(p.no) === TOTAL_ACTIONS);
+  else if (rptFilter === 'pending') filtered = people.filter(p => personDoneCount(p.no) < TOTAL_ACTIONS);
+
+  document.getElementById('rptMemberList').innerHTML = filtered.map((p, i) => {
+    const d = personDoneCount(p.no);
+    const isDone = d === TOTAL_ACTIONS;
+    const isPartial = d > 0 && !isDone;
+    const bg = isDone ? '#0d2e14' : isPartial ? '#2a1d00' : 'var(--surface)';
+    const tc = isDone ? '#4ade80' : isPartial ? '#fbbf24' : 'var(--muted)';
+    const platIcons = PLATFORMS.map(pl => {
+      const plDone = ACTIONS.filter(a => checks[p.no]?.[pl.key]?.[a]).length;
+      const col = plDone===3?({fb:'#1877F2',ig:'#E1306C',li:'#0A66C2',yt:'#FF0000'}[pl.key]):'var(--border)';
+      return `<span style="width:20px;height:20px;border-radius:4px;background:${col};display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;">${pl.label.slice(0,2).toUpperCase()}</span>`;
+    }).join('');
+    return `<div style="display:flex;align-items:center;gap:10px;padding:9px 14px;background:${bg};border-top:${i>0?'1px solid var(--border)':'none'};">
+      <div style="font-size:12px;color:var(--muted);width:24px;text-align:right;font-family:'DM Mono',monospace;">${p.no}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:1px;">${p.occ} · ${p.district}</div>
+      </div>
+      <div style="display:flex;gap:3px;">${platIcons}</div>
+      <div style="font-family:'DM Mono',monospace;font-size:12px;font-weight:600;color:${tc};width:32px;text-align:right;">${d}/12</div>
+    </div>`;
+  }).join('');
+}
+
+function exportReportPDF() {
+  window.print();
+}
+
+function exportReportExcel() {
+  const people = getPeople() || PEOPLE;
+  const d = new Date();
+  const dateStr = d.toLocaleDateString('en-GB');
+  let html2 = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+  <head><meta charset="UTF-8">
+  <style>td,th{font-family:Arial;font-size:11pt;padding:6px 10px;border:1px solid #ccc;}
+  .h{background:#1A73E8;color:#fff;font-weight:bold;}.g{background:#F8F9FA;}.done{background:#dcfce7;}.part{background:#fef3c7;}</style>
+  </head><body><table>
+  <tr><td class="h" colspan="10">SLSSB Daily Report — ${dateStr}</td></tr>
+  <tr><td colspan="10"></td></tr>
+  <tr class="h"><td>#</td><td>Name</td><td>Occ</td><td>District</td><td>Supervisor</td><td>Facebook</td><td>Instagram</td><td>LinkedIn</td><td>YouTube</td><td>Status</td></tr>`;
+
+  people.forEach((p, i) => {
+    const done = personDoneCount(p.no);
+    const fb = ACTIONS.filter(a => checks[p.no]?.['fb']?.[a]).length;
+    const ig = ACTIONS.filter(a => checks[p.no]?.['ig']?.[a]).length;
+    const li = ACTIONS.filter(a => checks[p.no]?.['li']?.[a]).length;
+    const yt = ACTIONS.filter(a => checks[p.no]?.['yt']?.[a]).length;
+    const cls = done===12?'done':done>0?'part':'';
+    const status = done===12?'Completed':done>0?'In Progress':'Pending';
+    html2 += `<tr class="${cls} ${i%2===0?'g':''}">
+      <td>${p.no}</td><td>${p.name}</td><td>${p.occ}</td><td>${p.district}</td><td>${p.sup||'—'}</td>
+      <td style="text-align:center;">${fb}/3</td><td style="text-align:center;">${ig}/3</td>
+      <td style="text-align:center;">${li}/3</td><td style="text-align:center;">${yt}/3</td>
+      <td>${status}</td></tr>`;
+  });
+
+  html2 += `</table></body></html>`;
+  const blob = new Blob([html2], {type:'application/vnd.ms-excel;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'SLSSB_Daily_Report_' + new Date().toISOString().slice(0,10) + '.xls';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ═══════════════════ EDIT NAME LIST ═══════════════════
+function renderEditList() {
+  const q = (document.getElementById('editSearch')?.value || '').toLowerCase();
+  const people = getPeople() || PEOPLE;
+  const filtered = people.filter(p =>
+    !q || p.name.toLowerCase().includes(q) || p.district.toLowerCase().includes(q) || (p.sup||'').toLowerCase().includes(q)
+  );
+
+  const AVCOLORS = ['#1877F2','#E1306C','#0A66C2','#7c3aed','#059669','#d97706'];
+  function avC(n){let h=0;for(let c of n)h=(h*31+c.charCodeAt(0))&0xFFFFFF;return AVCOLORS[Math.abs(h)%AVCOLORS.length];}
+  function ini(n){return n.split(/[\s.]+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('');}
+
+  document.getElementById('editPeopleList').innerHTML = filtered.map(p =>
+    `<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 14px;display:flex;align-items:center;gap:10px;">
+      <div style="width:34px;height:34px;border-radius:50%;background:${avC(p.name)};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;flex-shrink:0;">${ini(p.name)}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:13px;font-weight:600;">${p.name}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:1px;">${p.occ} · ${p.district} · ${p.sup||'—'}</div>
+      </div>
+      <button onclick="editPerson(${p.no})" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 10px;color:var(--muted);font-size:12px;cursor:pointer;margin-right:4px;">Edit</button>
+      <button onclick="deletePerson(${p.no})" style="background:#2d1a1a;border:1px solid #5c2626;border-radius:6px;padding:5px 10px;color:#f87171;font-size:12px;cursor:pointer;">Del</button>
+    </div>`
+  ).join('');
+}
+
+function showAddForm() {
+  document.getElementById('editFormTitle').textContent = 'Add new person';
+  document.getElementById('efNo').value = '';
+  document.getElementById('efName').value = '';
+  document.getElementById('efDist').value = '';
+  document.getElementById('efSup').value = '';
+  document.getElementById('efPhone').value = '';
+  document.getElementById('efOcc').value = 'DO';
+  document.getElementById('editForm').style.display = 'block';
+  document.getElementById('efName').focus();
+}
+
+function editPerson(no) {
+  const people = getPeople() || PEOPLE;
+  const p = people.find(x => x.no === no);
+  if (!p) return;
+  document.getElementById('editFormTitle').textContent = 'Edit: ' + p.name;
+  document.getElementById('efNo').value = p.no;
+  document.getElementById('efName').value = p.name;
+  document.getElementById('efDist').value = p.district;
+  document.getElementById('efSup').value = p.sup || '';
+  document.getElementById('efPhone').value = p.phone || '';
+  document.getElementById('efOcc').value = p.occ || 'DO';
+  document.getElementById('editForm').style.display = 'block';
+  document.getElementById('efName').focus();
+}
+
+function cancelEdit() {
+  document.getElementById('editForm').style.display = 'none';
+}
+
+function savePerson() {
+  const name = document.getElementById('efName').value.trim();
+  const dist = document.getElementById('efDist').value.trim();
+  if (!name || !dist) { alert('Name and District are required!'); return; }
+
+  let people = JSON.parse(JSON.stringify(getPeople() || PEOPLE));
+  const noVal = document.getElementById('efNo').value;
+
+  if (noVal) {
+    const idx = people.findIndex(x => x.no == noVal);
+    if (idx >= 0) {
+      people[idx].name = name;
+      people[idx].district = dist;
+      people[idx].occ = document.getElementById('efOcc').value;
+      people[idx].sup = document.getElementById('efSup').value.trim();
+      people[idx].phone = document.getElementById('efPhone').value.trim();
+    }
+  } else {
+    const maxNo = Math.max(...people.map(p => p.no), 0);
+    people.push({
+      no: maxNo + 1,
+      name: name,
+      district: dist,
+      occ: document.getElementById('efOcc').value,
+      sup: document.getElementById('efSup').value.trim(),
+      phone: document.getElementById('efPhone').value.trim()
+    });
+    if (!checks[maxNo+1]) {
+      checks[maxNo+1] = {};
+      PLATFORMS.forEach(pl => { checks[maxNo+1][pl.key]={}; ACTIONS.forEach(a => checks[maxNo+1][pl.key][a]=false); });
+    }
+  }
+
+  localStorage.setItem(PEOPLE_KEY, JSON.stringify(people));
+  document.getElementById('editForm').style.display = 'none';
+  renderEditList();
+  alert('Saved!');
+}
+
+function deletePerson(no) {
+  if (!confirm('Delete this person? This cannot be undone.')) return;
+  let people = JSON.parse(JSON.stringify(getPeople() || PEOPLE));
+  people = people.filter(x => x.no !== no);
+  localStorage.setItem(PEOPLE_KEY, JSON.stringify(people));
+  renderEditList();
+}
+
+// ═══════════════════ INIT ═══════════════════
+function init(){
+  document.getElementById('dateBadge').textContent=
+    new Date().toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+
+  const saved=localStorage.getItem(DAY_KEY);
+  if(saved){try{checks=JSON.parse(saved);}catch(e){}}
+  PEOPLE.forEach(p=>{
+    if(!checks[p.no])checks[p.no]={};
+    PLATFORMS.forEach(pl=>{
+      if(!checks[p.no][pl.key])checks[p.no][pl.key]={};
+      ACTIONS.forEach(a=>{if(checks[p.no][pl.key][a]===undefined)checks[p.no][pl.key][a]=false;});
+    });
+  });
+
+  const sups=[...new Set(PEOPLE.map(p=>p.sup))].sort();
+  const dists=[...new Set(PEOPLE.map(p=>p.district))].sort();
+  const supSel=document.getElementById('supFilter');
+  const distSel=document.getElementById('distFilter');
+  sups.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;supSel.appendChild(o);});
+  dists.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;distSel.appendChild(o);});
+
+  renderAll();
+}
+
+// ═══════════════════ PAGE SWITCH ═══════════════════
+function switchPage(page,tab){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  tab.classList.add('active');
+  if(page==='summary') renderSummary();
+  if(page==='mytasks') initMyTasks();
+  if(page==='report') renderReport();
+  if(page==='editlist') renderEditList();
+}
+
+// ═══════════════════ CHECKLIST RENDER ═══════════════════
+function getInitials(name){return name.split(/[\s.]+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('');}
+function getAvatarColor(name){const c=['#1877F2','#E1306C','#0A66C2','#FF0000','#8b5cf6','#059669','#d97706','#db2777'];let h=0;for(let x of name)h=(h*31+x.charCodeAt(0))&0xFFFFFF;return c[Math.abs(h)%c.length];}
+function personDoneCount(no){let d=0;PLATFORMS.forEach(pl=>ACTIONS.forEach(a=>{if(checks[no]?.[pl.key]?.[a])d++;}));return d;}
+
+function renderAll(){
+  const q=document.getElementById('searchBox').value.toLowerCase();
+  const supF=document.getElementById('supFilter').value;
+  const distF=document.getElementById('distFilter').value;
+  const _ppl=getPeople()||PEOPLE;
+  const filtered=_ppl.filter(p=>{
+    if(supF&&p.sup!==supF)return false;
+    if(distF&&p.district!==distF)return false;
+    if(q&&!p.name.toLowerCase().includes(q)&&!p.district.toLowerCase().includes(q))return false;
+    if(pendingOnly&&personDoneCount(p.no)===TOTAL_ACTIONS)return false;
+    return true;
+  });
+  const container=document.getElementById('listContainer');
+  container.innerHTML='';
+  if(!filtered.length){container.innerHTML='<div class="empty"><div class="empty-icon">🔍</div><p>No results found</p></div>';}
+  else{filtered.forEach(p=>container.appendChild(buildCard(p)));
+  updateStats();}
+  updateStats();
+}
+
+function buildCard(p){
+  const done=personDoneCount(p.no);
+  const isDone=done===TOTAL_ACTIONS,isPartial=done>0&&!isDone;
+  const card=document.createElement('div');
+  card.className='person-card'+(isDone?' done':(isPartial?' partial':''));
+  card.id='card-'+p.no;
+  const platsToShow=activePlat==='all'?PLATFORMS:PLATFORMS.filter(pl=>pl.key===activePlat);
+  let bodyHTML='';
+  platsToShow.forEach(pl=>{
+    const actionsHTML=ACTIONS.map(a=>{
+      const checked=checks[p.no]?.[pl.key]?.[a]||false;
+      return `<button class="action-btn ${pl.cls}${checked?' checked':''}" onclick="toggle(${p.no},'${pl.key}','${a}',this)">
+        <span class="tick">✓</span>${a}</button>`;
+    }).join('');
+    bodyHTML+=`<div class="plat-section"><div class="plat-label"><span class="dot ${pl.dotCls}"></span>${pl.label}</div><div class="actions-row">${actionsHTML}</div></div>`;
+  });
+  card.innerHTML=`
+    <div class="card-top" onclick="toggleCard(${p.no})">
+      <div class="avatar" style="background:${getAvatarColor(p.name)}">${getInitials(p.name)}</div>
+      <div class="card-info">
+        <div class="card-name">${p.name}</div>
+        <div class="card-meta">${p.occ} · ${p.district} · ${p.sup}</div>
+      </div>
+      <div class="card-status">
+        <span class="status-pill">${done}/${TOTAL_ACTIONS}</span>
+        <span class="chevron">▼</span>
+      </div>
+    </div>
+    <div class="card-body">${bodyHTML}</div>`;
+  return card;
+}
+
+function toggleCard(no){document.getElementById('card-'+no).classList.toggle('open');}
+
+function toggle(no,plat,action,btn){
+  checks[no][plat][action]=!checks[no][plat][action];
+  btn.classList.toggle('checked',checks[no][plat][action]);
+  const done=personDoneCount(no);
+  const card=document.getElementById('card-'+no);
+  card.classList.remove('done','partial');
+  if(done===TOTAL_ACTIONS)card.classList.add('done');
+  else if(done>0)card.classList.add('partial');
+  const pill=card.querySelector('.status-pill');
+  if(pill)pill.textContent=done+'/'+TOTAL_ACTIONS;
+  updateStats();
+  autoSave();
+}
+
+function updateStats(){
+  let fb=0,ig=0,li=0,yt=0,full=0;
+  const _sp=getPeople()||PEOPLE;
+  _sp.forEach(p=>{
+    let d=0;
+    PLATFORMS.forEach(pl=>ACTIONS.forEach(a=>{
+      if(checks[p.no]?.[pl.key]?.[a]){d++;
+        if(pl.key==='fb')fb++;if(pl.key==='ig')ig++;
+        if(pl.key==='li')li++;if(pl.key==='yt')yt++;
+      }
+    }));
+    if(d===TOTAL_ACTIONS)full++;
+  });
+  document.getElementById('fbCount').textContent=fb;
+  document.getElementById('igCount').textContent=ig;
+  document.getElementById('liCount').textContent=li;
+  document.getElementById('ytCount').textContent=yt;
+  document.getElementById('fullCount').textContent=full;
+  const pct=Math.round(full/(_sp.length||1)*100);
+  document.getElementById('progressBar').style.width=pct+'%';
+  document.getElementById('progressText').textContent=full+' / '+(_sp.length||PEOPLE.length)+' completed';
+  document.getElementById('progressPct').textContent=pct+'%';
+}
+
+function applyFilters(){renderAll();}
+function togglePending(){pendingOnly=!pendingOnly;document.getElementById('pendingBtn').classList.toggle('active',pendingOnly);renderAll();}
+function setPlatTab(el){document.querySelectorAll('.plat-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');activePlat=el.dataset.p;renderAll();}
+function autoSave(){try{localStorage.setItem(DAY_KEY,JSON.stringify(checks));}catch(e){}}
+function confirmReset(){
+  if(!confirm('Reset ALL checks for today?'))return;
+  PEOPLE.forEach(p=>{PLATFORMS.forEach(pl=>ACTIONS.forEach(a=>{checks[p.no][pl.key][a]=false;}));});
+  localStorage.removeItem(DAY_KEY);renderAll();
+}
+
+// ═══════════════════ SAVE DAY TO HISTORY ═══════════════════
+function saveDay(){
+  // Build snapshot
+  let fb=0,ig=0,li=0,yt=0,full=0;
+  const supData={};
+  PEOPLE.forEach(p=>{
+    let d=0;
+    PLATFORMS.forEach(pl=>ACTIONS.forEach(a=>{
+      if(checks[p.no]?.[pl.key]?.[a]){d++;
+        if(pl.key==='fb')fb++;if(pl.key==='ig')ig++;
+        if(pl.key==='li')li++;if(pl.key==='yt')yt++;
+      }
+    }));
+    if(d===TOTAL_ACTIONS){full++;
+      if(!supData[p.sup])supData[p.sup]=0;
+      supData[p.sup]++;
+    }
+  });
+
+  const snapshot={date:TODAY,fb,ig,li,yt,full,supData};
+
+  let history=[];
+  try{const h=localStorage.getItem(HISTORY_KEY);if(h)history=JSON.parse(h);}catch(e){}
+  // Replace existing entry for today if exists
+  history=history.filter(x=>x.date!==TODAY);
+  history.push(snapshot);
+  // Keep last 90 days
+  history.sort((a,b)=>a.date.localeCompare(b.date));
+  if(history.length>90)history=history.slice(-90);
+
+  try{
+    localStorage.setItem(HISTORY_KEY,JSON.stringify(history));
+    localStorage.setItem(DAY_KEY,JSON.stringify(checks));
+  }catch(e){}
+
+  const btn=document.querySelector('.save-btn');
+  btn.textContent='✅ Saved!';
+  setTimeout(()=>btn.textContent='💾 Save Day',1500);
+}
+
+// ═══════════════════ SUMMARY ═══════════════════
+function setPeriod(p,tab){
+  activePeriod=p;
+  document.querySelectorAll('.period-tab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  renderSummary();
+}
+
+function getHistory(){
+  try{const h=localStorage.getItem(HISTORY_KEY);return h?JSON.parse(h):[];}catch(e){return[];}
+}
+
+function getWeekKey(dateStr){
+  const d=new Date(dateStr);
+  // Monday-based week
+  const day=d.getDay()||7;
+  d.setDate(d.getDate()-day+1);
+  return d.toISOString().slice(0,10);
+}
+
+function getMonthKey(dateStr){return dateStr.slice(0,7);}
+
+function groupHistory(period){
+  const history=getHistory();
+  const groups={};
+  history.forEach(entry=>{
+    const key=period==='weekly'?getWeekKey(entry.date):getMonthKey(entry.date);
+    if(!groups[key])groups[key]={key,days:[],fb:0,ig:0,li:0,yt:0,full:0,supData:{}};
+    const g=groups[key];
+    g.days.push(entry.date);
+    g.fb+=entry.fb;g.ig+=entry.ig;g.li+=entry.li;g.yt+=entry.yt;g.full+=entry.full;
+    Object.entries(entry.supData||{}).forEach(([sup,cnt])=>{g.supData[sup]=(g.supData[sup]||0)+cnt;});
+  });
+  return Object.values(groups).sort((a,b)=>b.key.localeCompare(a.key));
+}
+
+function fmtWeek(key){
+  const d=new Date(key);
+  const end=new Date(d);end.setDate(d.getDate()+6);
+  const fmt=dt=>dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
+  return fmt(d)+' – '+fmt(end);
+}
+function fmtMonth(key){
+  return new Date(key+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+}
+
+function renderSummary(){
+  const groups=groupHistory(activePeriod);
+  const container=document.getElementById('summaryContent');
+
+  if(!groups.length){
+    container.innerHTML=`<div class="no-data">
+      <div class="no-data-icon">📭</div>
+      <p>No saved data yet.</p>
+      <p style="font-size:12px;margin-top:8px;color:var(--muted)">Fill the checklist and click <strong>💾 Save Day</strong> each day.</p>
+    </div>`;
+    return;
+  }
+
+  let html='';
+  const maxFull=Math.max(...groups.map(g=>g.full),1);
+
+  groups.forEach(g=>{
+    const label=activePeriod==='weekly'?fmtWeek(g.key):fmtMonth(g.key);
+    const daysCount=g.days.length;
+    const totalActions=g.fb+g.ig+g.li+g.yt;
+    const avgFull=daysCount?Math.round(g.full/daysCount):0;
+    const pct=Math.round(g.full/(PEOPLE.length*daysCount||1)*100);
+
+    // Supervisor rows
+    const supRows=Object.entries(g.supData)
+      .sort((a,b)=>b[1]-a[1])
+      .map(([sup,cnt])=>{
+        const supSize=PEOPLE.filter(p=>p.sup===sup).length;
+        const supPct=Math.round(cnt/(supSize*daysCount||1)*100);
+        return `<tr>
+          <td>${sup}</td>
+          <td style="color:var(--muted);font-size:11px;">${supSize}</td>
+          <td style="font-family:'DM Mono',monospace;font-weight:600;">${cnt}</td>
+          <td>
+            <div style="font-size:12px;font-family:'DM Mono',monospace;">${supPct}%</div>
+            <div class="pct-bar"><div class="pct-fill" style="width:${supPct}%"></div></div>
+          </td>
+        </tr>`;
+      }).join('');
+
+    html+=`
+    <div style="margin-bottom:24px;">
+      <div style="font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:10px;">
+        <span>${label}</span>
+        <span style="font-size:11px;color:var(--muted);background:var(--surface2);padding:3px 8px;border-radius:20px;">${daysCount} day${daysCount!==1?'s':''}</span>
+      </div>
+
+      <div class="stat-cards">
+        <div class="stat-card">
+          <div class="sc-label">Fully Completed</div>
+          <div class="sc-val" style="color:var(--green)">${g.full}</div>
+          <div class="sc-sub">${pct}% of team-days</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">Total Actions</div>
+          <div class="sc-val">${totalActions.toLocaleString()}</div>
+          <div class="sc-sub">Like + Comment + Share</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">Avg / Day</div>
+          <div class="sc-val" style="color:var(--amber)">${avgFull}</div>
+          <div class="sc-sub">people completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">Best Platform</div>
+          <div class="sc-val" style="font-size:20px;">
+            ${g.fb>=g.ig&&g.fb>=g.li&&g.fb>=g.yt?'<span style="color:#1877F2">FB</span>':
+              g.ig>=g.li&&g.ig>=g.yt?'<span style="color:#E1306C">IG</span>':
+              g.li>=g.yt?'<span style="color:#0A66C2">LI</span>':'<span style="color:#FF0000">YT</span>'}
+          </div>
+          <div class="sc-sub">most actions</div>
+        </div>
+      </div>
+
+      <div class="chart-section">
+        <div class="chart-title">Daily Completions</div>
+        <div class="bar-chart">
+          ${g.days.map(d=>{
+            const entry=getHistory().find(x=>x.date===d);
+            if(!entry)return'';
+            const w=Math.round((entry.full/PEOPLE.length)*100);
+            const shortDate=new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
+            return`<div class="bar-row">
+              <div class="bar-label">${shortDate}</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${w}%;background:linear-gradient(90deg,#22c55e,#16a34a);">
+                  <span>${entry.full}</span>
+                </div>
+              </div>
+              <div class="bar-count">${w}%</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="plat-breakdown">
+        ${[{k:'fb',l:'Facebook',c:'#1877F2',v:g.fb},{k:'ig',l:'Instagram',c:'#E1306C',v:g.ig},{k:'li',l:'LinkedIn',c:'#0A66C2',v:g.li},{k:'yt',l:'YouTube',c:'#FF0000',v:g.yt}].map(pl=>`
+        <div class="pb-card">
+          <div class="pb-top"><span class="pb-dot" style="background:${pl.c}"></span><span class="pb-name">${pl.l}</span></div>
+          <div class="pb-actions">
+            <div class="pb-action"><span class="pb-action-name">Total</span><span class="pb-action-val" style="color:${pl.c}">${pl.v}</span></div>
+            <div class="pb-action"><span class="pb-action-name">/ day</span><span class="pb-action-val">${daysCount?Math.round(pl.v/daysCount):0}</span></div>
+          </div>
+        </div>`).join('')}
+      </div>
+
+      <div class="sup-table-wrap">
+        <table class="sup-table">
+          <thead><tr>
+            <th>Supervisor</th><th>Team</th><th>Done</th><th>% Complete</th>
+          </tr></thead>
+          <tbody>${supRows}</tbody>
+        </table>
+      </div>
+    </div>`;
+  });
+
+  container.innerHTML=html;
+}
+
+// ═══════════════════ EXPORT TO EXCEL ═══════════════════
+function exportToExcel(){
+  const groups=groupHistory(activePeriod);
+  if(!groups.length){
+    alert('No saved data yet.\nFill the checklist and click Save Day first.');
+    return;
+  }
+
+  const periodLabel=activePeriod==='weekly'?'Weekly':'Monthly';
+  const exportDate=new Date().toLocaleDateString('en-GB');
+
+  // Build HTML table for Excel
+  let html=`<html xmlns:o="urn:schemas-microsoft-com:office:office"
+    xmlns:x="urn:schemas-microsoft-com:office:excel"
+    xmlns="http://www.w3.org/TR/REC-html40">
+  <head><meta charset="UTF-8">
+  <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets>
+  <x:ExcelWorksheet><x:Name>${periodLabel} Summary</x:Name>
+  <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions>
+  </x:ExcelWorksheet>
+  <x:ExcelWorksheet><x:Name>Daily Detail</x:Name>
+  <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions>
+  </x:ExcelWorksheet>
+  </x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
+  <style>
+    td,th{font-family:Arial;font-size:11pt;padding:6px 10px;border:1px solid #ccc;}
+    .hdr{background:#1A73E8;color:#fff;font-weight:bold;}
+    .sub{background:#E8F0FE;font-weight:bold;}
+    .grp{background:#F8F9FA;}
+    .num{mso-number-format:General;text-align:center;}
+    .pct{mso-number-format:"0%";text-align:center;}
+    .title{font-size:14pt;font-weight:bold;color:#1A73E8;border:none;}
+    .sep{background:#1A73E8;height:4px;border:none;}
+  </style></head><body>`;
+
+  // ── SHEET 1: Period Summary ──────────────────────────
+  html+=`<table>
+  <tr><td class="title" colspan="10">SLSSB Social Media ${periodLabel} Summary — Exported: ${exportDate}</td></tr>
+  <tr><td colspan="10" style="border:none;height:10px;"></td></tr>`;
+
+  groups.forEach(g=>{
+    const label=activePeriod==='weekly'?fmtWeek(g.key):fmtMonth(g.key);
+    const daysCount=g.days.length;
+    const totalActions=g.fb+g.ig+g.li+g.yt;
+    const avgFull=daysCount?Math.round(g.full/daysCount):0;
+    const pct=daysCount?(g.full/(152*daysCount)):0;
+
+    // Period header
+    html+=`<tr><td class="hdr" colspan="10">${label} (${daysCount} day${daysCount!==1?'s':''})</td></tr>`;
+
+    // Summary stats
+    html+=`<tr class="sub">
+      <td colspan="2">Metric</td><td colspan="3">Facebook</td><td colspan="3">Instagram</td>
+      <td>LinkedIn</td><td>YouTube</td></tr>
+    <tr class="grp">
+      <td colspan="2">Total Actions</td>
+      <td colspan="3" class="num">${g.fb}</td>
+      <td colspan="3" class="num">${g.ig}</td>
+      <td class="num">${g.li}</td>
+      <td class="num">${g.yt}</td>
+    </tr>
+    <tr><td colspan="2">People Fully Completed</td><td colspan="8" class="num">${g.full}</td></tr>
+    <tr class="grp"><td colspan="2">Average / Day</td><td colspan="8" class="num">${avgFull}</td></tr>
+    <tr><td colspan="2">Total All Actions</td><td colspan="8" class="num">${totalActions}</td></tr>
+    <tr class="grp"><td colspan="2">Completion Rate</td><td colspan="8" class="pct">${pct.toFixed(4)}</td></tr>`;
+
+    // Daily breakdown
+    html+=`<tr><td colspan="10" style="border:none;height:6px;"></td></tr>
+    <tr class="sub"><td>Date</td><td>Day</td>
+      <td>FB Like</td><td>FB Cmt</td><td>FB Share</td>
+      <td>IG Like</td><td>IG Cmt</td><td>IG Share</td>
+      <td>LI All</td><td>YT All</td></tr>`;
+
+    // We only have aggregated per-platform data in history, show what we have
+    g.days.forEach(d=>{
+      const entry=getHistory().find(x=>x.date===d);
+      if(!entry)return;
+      const dayName=new Date(d).toLocaleDateString('en-GB',{weekday:'long'});
+      const shortDate=new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+      html+=`<tr>
+        <td>${shortDate}</td><td>${dayName}</td>
+        <td class="num">-</td><td class="num">-</td><td class="num">${entry.fb}</td>
+        <td class="num">-</td><td class="num">-</td><td class="num">${entry.ig}</td>
+        <td class="num">${entry.li}</td><td class="num">${entry.yt}</td>
+      </tr>
+      <tr class="grp">
+        <td colspan="2">Completed (${entry.full}/152)</td>
+        <td colspan="8" class="num">${((entry.full/152)*100).toFixed(1)}%</td>
+      </tr>`;
+    });
+
+    // Supervisor breakdown
+    html+=`<tr><td colspan="10" style="border:none;height:6px;"></td></tr>
+    <tr class="sub"><td colspan="3">Supervisor</td><td colspan="2">Team Size</td>
+      <td colspan="2">Fully Completed</td><td colspan="2">% Complete</td><td>Avg/Day</td></tr>`;
+
+    const supEntries=Object.entries(g.supData).sort((a,b)=>b[1]-a[1]);
+    supEntries.forEach(([sup,cnt])=>{
+      const supSize=PEOPLE.filter(p=>p.sup===sup).length;
+      const supPct=daysCount?(cnt/(supSize*daysCount)):0;
+      const supAvg=daysCount?Math.round(cnt/daysCount):0;
+      html+=`<tr>
+        <td colspan="3">${sup}</td>
+        <td colspan="2" class="num">${supSize}</td>
+        <td colspan="2" class="num">${cnt}</td>
+        <td colspan="2" class="pct">${supPct.toFixed(4)}</td>
+        <td class="num">${supAvg}</td>
+      </tr>`;
+    });
+
+    html+=`<tr><td colspan="10" style="border:none;height:16px;"></td></tr>`;
+  });
+
+  html+=`</table>`;
+
+  // ── SHEET 2: Daily Detail ────────────────────────────
+  html+=`<br><table>
+  <tr><td class="title" colspan="8">SLSSB Social Media — Daily Detail — Exported: ${exportDate}</td></tr>
+  <tr><td colspan="8" style="border:none;height:10px;"></td></tr>
+  <tr class="hdr">
+    <td>Date</td><td>Day</td><td>Facebook</td><td>Instagram</td>
+    <td>LinkedIn</td><td>YouTube</td><td>Completed</td><td>% Done</td>
+  </tr>`;
+
+  const allHistory=getHistory().sort((a,b)=>a.date.localeCompare(b.date));
+  allHistory.forEach((entry,i)=>{
+    const d=new Date(entry.date);
+    const shortDate=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+    const dayName=d.toLocaleDateString('en-GB',{weekday:'long'});
+    const pct=entry.full/152;
+    html+=`<tr class="${i%2===0?'grp':''}">
+      <td>${shortDate}</td><td>${dayName}</td>
+      <td class="num">${entry.fb}</td>
+      <td class="num">${entry.ig}</td>
+      <td class="num">${entry.li}</td>
+      <td class="num">${entry.yt}</td>
+      <td class="num">${entry.full} / 152</td>
+      <td class="pct">${pct.toFixed(4)}</td>
+    </tr>`;
+  });
+
+  html+=`</table></body></html>`;
+
+  // Download
+  const blob=new Blob([html],{type:'application/vnd.ms-excel;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  const fname=`SLSSB_${periodLabel}_Summary_${new Date().toISOString().slice(0,10)}.xls`;
+  a.download=fname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+init();
+initMyTasks();
+</script>
+</body>
+</html>

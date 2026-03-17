@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SLSSB Admin Panel</title>
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="admin-topbar">
+  <div class="admin-logo">SLSSB <span>Admin</span> <small>Management Panel</small></div>
+  <a href="index.html" class="back-link">← Back to App</a>
+</div>
+
+<!-- TABS -->
+<div class="admin-tabs">
+  <div class="admin-tab active" onclick="switchTab('employees', this)">👤 Employees</div>
+  <div class="admin-tab" onclick="switchTab('members', this)">📋 Members</div>
+</div>
+
+<div class="admin-content">
+
+  <!-- ── STAT CHIPS ── -->
+  <div class="stat-chips">
+    <div class="chip">
+      <div class="chip-val" id="statEmployees">—</div>
+      <div class="chip-label">Employees</div>
+    </div>
+    <div class="chip">
+      <div class="chip-val" id="statSupervisors">—</div>
+      <div class="chip-label">Supervisors</div>
+    </div>
+    <div class="chip">
+      <div class="chip-val" id="statMembers">—</div>
+      <div class="chip-label">Members</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- SECTION: EMPLOYEES                         -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="admin-section active" id="section-employees">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Employees / Supervisors</div>
+        <div class="section-sub">Add, edit or remove supervisors</div>
+      </div>
+      <button class="btn-add" onclick="openAddEmployee()">+ Add Employee</button>
+    </div>
+
+    <div class="search-wrap">
+      <input class="admin-search" id="empSearch" type="text" placeholder="Search by name or email…" oninput="searchEmployees()">
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Members</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="empTbody">
+          <tr class="loading-row"><td colspan="5"><span class="spinner"></span>Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- SECTION: MEMBERS                           -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="admin-section" id="section-members">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Members</div>
+        <div class="section-sub" id="memCount">0 members</div>
+      </div>
+      <button class="btn-add" onclick="openAddMember()">+ Add Member</button>
+    </div>
+
+    <div class="filter-bar">
+      <input class="admin-search" id="memSearch" type="text"
+        placeholder="Search name / district…" oninput="searchMembers()"
+        style="flex:1;min-width:180px;">
+      <select class="filter-select" id="memSupFilter" onchange="filterMembersBySup()">
+        <option value="">All Supervisors</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Occ</th>
+            <th>District</th>
+            <th>Supervisor</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="memTbody">
+          <tr class="loading-row"><td colspan="6"><span class="spinner"></span>Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /admin-content -->
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- MODAL: Add / Edit Employee                                  -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="empModal">
+  <div class="modal">
+    <div class="modal-title" id="empModalTitle">Add Employee</div>
+    <input type="hidden" id="empId">
+    <input type="hidden" id="empOldName">
+    <div class="form-grid">
+      <div class="form-field full">
+        <label class="form-label">Full Name *</label>
+        <input class="form-input" id="empName" type="text" placeholder="Employee full name">
+      </div>
+      <div class="form-field">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="empEmail" type="email" placeholder="email@example.com">
+      </div>
+      <div class="form-field">
+        <label class="form-label">Phone</label>
+        <input class="form-input" id="empPhone" type="text" placeholder="07X-XXXXXXX">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('empModal')">Cancel</button>
+      <button class="btn-save"   onclick="saveEmployee()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- MODAL: Add / Edit Member                                    -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="memModal">
+  <div class="modal">
+    <div class="modal-title" id="memModalTitle">Add Member</div>
+    <input type="hidden" id="memId">
+    <div class="form-grid">
+      <div class="form-field full">
+        <label class="form-label">Full Name *</label>
+        <input class="form-input" id="memName" type="text" placeholder="Full name">
+      </div>
+      <div class="form-field">
+        <label class="form-label">Occupation</label>
+        <select class="form-input" id="memOcc">
+          <option value="SCO">SCO</option>
+          <option value="CO">CO</option>
+          <option value="DO" selected>DO</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label">District *</label>
+        <input class="form-input" id="memDist" type="text" placeholder="District">
+      </div>
+      <div class="form-field full">
+        <label class="form-label">Supervisor</label>
+        <select class="form-input" id="memSup">
+          <option value="">— No supervisor —</option>
+        </select>
+      </div>
+      <div class="form-field full">
+        <label class="form-label">Phone</label>
+        <input class="form-input" id="memPhone" type="text" placeholder="07X-XXXXXXX">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('memModal')">Cancel</button>
+      <button class="btn-save"   onclick="saveMember()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- MODAL: Delete Confirmation                                  -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="modal-overlay confirm-modal" id="deleteModal">
+  <div class="modal">
+    <div class="confirm-icon">⚠️</div>
+    <div class="modal-title">Confirm Delete</div>
+    <div class="confirm-msg" id="deleteMsg"></div>
+    <div class="modal-actions" style="justify-content:center;">
+      <button class="btn-cancel" onclick="closeModal('deleteModal')">Cancel</button>
+      <button class="btn-danger" onclick="confirmDelete()">🗑 Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script src="js/admin.js"></script>
+</body>
+</html>

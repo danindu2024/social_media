@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SLSSB Social Media Checklist</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- NAV -->
+<div class="nav-tabs">
+  <div class="nav-tab active" onclick="switchPage('mytasks',this)">📋 My Tasks</div>
+  <div class="nav-tab" onclick="switchPage('checklist',this)">👁 All</div>
+  <div class="nav-tab" onclick="switchPage('report',this)">📄 Report</div>
+  <div class="nav-tab" onclick="switchPage('editlist',this)">✏️ Edit</div>
+  <div class="nav-tab" onclick="switchPage('summary',this)">📊 Summary</div>
+</div>
+
+<!-- ═══════════════════ PAGE 0: MY TASKS ═══════════════════ -->
+<div class="page active" id="page-mytasks">
+<div class="header">
+  <div class="header-top">
+    <div class="logo">SLSSB <span>Social</span> — My Tasks</div>
+    <div class="date-badge" id="myDateBadge"></div>
+  </div>
+</div>
+
+<!-- Name selector screen -->
+<div id="nameSelectScreen" style="padding:24px 20px;">
+  <div style="font-size:15px;font-weight:700;margin-bottom:6px;">Select your name</div>
+  <div style="font-size:13px;color:var(--muted);margin-bottom:16px;">Find your name to update your tasks for today.</div>
+  <input class="search-box" type="text" placeholder="Type your name to search..."
+    id="nameSearchBox" oninput="filterNames()" style="margin-bottom:14px;width:100%;">
+  <div id="nameList" style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto;">
+    <div class="loading"><div class="spinner"></div><p>Loading members…</p></div>
+  </div>
+</div>
+
+<!-- Personal task screen (hidden until name selected) -->
+<div id="myTaskScreen" style="display:none;">
+  <div style="padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;">
+    <div id="myAvatar" style="width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0;"></div>
+    <div style="flex:1;min-width:0;">
+      <div id="myName" style="font-size:15px;font-weight:700;"></div>
+      <div id="myMeta" style="font-size:12px;color:var(--muted);margin-top:2px;"></div>
+    </div>
+    <button onclick="clearMyName()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 14px;color:var(--muted);font-size:12px;cursor:pointer;">Change</button>
+  </div>
+  <div style="padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--border);">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="myProgressBar"></div></div>
+    <div class="progress-text">
+      <span id="myProgressText">0 / 12 tasks</span>
+      <span id="myProgressPct">0%</span>
+    </div>
+  </div>
+  <div id="myTaskList" style="padding:16px 20px;display:flex;flex-direction:column;gap:14px;"></div>
+  <div style="padding:16px 20px;padding-bottom:30px;">
+    <button onclick="saveMyTasks()" style="width:100%;background:#14532d;border:1px solid #22c55e;border-radius:10px;padding:14px;color:#4ade80;font-size:15px;font-weight:700;cursor:pointer;">
+      💾 Save My Tasks
+    </button>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════ PAGE 1: CHECKLIST ═══════════════════ -->
+<div class="page" id="page-checklist">
+<div class="header">
+  <div class="header-top">
+    <div class="logo">SLSSB <span>Social</span> Checklist</div>
+    <div class="date-badge" id="dateBadge"></div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar"></div></div>
+    <div class="progress-text">
+      <span id="progressText">0 / 0 completed</span>
+      <span id="progressPct">0%</span>
+    </div>
+  </div>
+</div>
+
+<div class="filters">
+  <input class="search-box" type="text" placeholder="Search name / district..." id="searchBox" oninput="applyFilters()">
+  <select class="filter-sel" id="supFilter" onchange="applyFilters()"><option value="">All Supervisors</option></select>
+  <select class="filter-sel" id="distFilter" onchange="applyFilters()"><option value="">All Districts</option></select>
+  <button class="btn-filter" id="pendingBtn" onclick="togglePending()">Pending only</button>
+  <button class="btn-reset" onclick="confirmReset()">Reset All</button>
+</div>
+
+<div class="plat-tabs">
+  <div class="plat-tab active" data-p="all" onclick="setPlatTab(this)">All</div>
+  <div class="plat-tab" data-p="fb" onclick="setPlatTab(this)"><span class="plat-dot dot-fb"></span>Facebook</div>
+  <div class="plat-tab" data-p="ig" onclick="setPlatTab(this)"><span class="plat-dot dot-ig"></span>Instagram</div>
+  <div class="plat-tab" data-p="li" onclick="setPlatTab(this)"><span class="plat-dot dot-li"></span>LinkedIn</div>
+  <div class="plat-tab" data-p="yt" onclick="setPlatTab(this)"><span class="plat-dot dot-yt"></span>YouTube</div>
+</div>
+
+<div class="list" id="listContainer">
+  <div class="loading"><div class="spinner"></div><p>Loading checklist…</p></div>
+</div>
+<div style="height:60px"></div>
+
+<div class="sup-sheet">
+  <div class="sup-stat"><span class="mini-dot" style="background:var(--fb)"></span><strong id="fbCount">0</strong><span>FB</span></div>
+  <div class="sup-stat"><span class="mini-dot" style="background:var(--ig)"></span><strong id="igCount">0</strong><span>IG</span></div>
+  <div class="sup-stat"><span class="mini-dot" style="background:var(--li)"></span><strong id="liCount">0</strong><span>LI</span></div>
+  <div class="sup-stat"><span class="mini-dot" style="background:var(--yt)"></span><strong id="ytCount">0</strong><span>YT</span></div>
+  <div class="sup-stat" style="margin-left:8px;padding-left:8px;border-left:1px solid var(--border)">
+    <strong id="fullCount">0</strong><span>done</span>
+  </div>
+  <button class="save-btn" onclick="saveDay()">💾 Save Day</button>
+</div>
+</div>
+
+<!-- ═══════════════════ PAGE 2: SUMMARY ═══════════════════ -->
+<div class="page" id="page-summary">
+<div class="summary-page">
+  <div class="sum-title">Summary</div>
+  <div class="sum-sub">Saved daily data — automatically grouped by week &amp; month</div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+    <div class="period-tabs" style="margin-bottom:0;">
+      <div class="period-tab active" onclick="setPeriod('weekly',this)">Weekly</div>
+      <div class="period-tab" onclick="setPeriod('monthly',this)">Monthly</div>
+    </div>
+    <button onclick="exportToExcel()" style="margin-left:auto;background:#14532d;border:1px solid #22c55e;border-radius:8px;padding:9px 18px;color:#4ade80;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:7px;">
+      <span>📥</span> Download Excel
+    </button>
+  </div>
+  <div id="summaryContent"></div>
+</div>
+<div style="height:20px"></div>
+</div>
+
+<!-- ═══ PAGE: DAILY REPORT ═══ -->
+<div class="page" id="page-report">
+<div style="padding:16px 20px 80px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+    <div>
+      <div style="font-size:16px;font-weight:700;" id="rptTitle">Daily Report</div>
+      <div style="font-size:12px;color:var(--muted);" id="rptDate"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button onclick="exportReportPDF()" style="background:#1a2a4a;border:1px solid #3b5a9a;border-radius:8px;padding:8px 14px;color:#93c5fd;font-size:13px;font-weight:600;cursor:pointer;">📄 PDF</button>
+      <button onclick="exportReportExcel()" style="background:#14532d;border:1px solid #22c55e;border-radius:8px;padding:8px 14px;color:#4ade80;font-size:13px;font-weight:600;cursor:pointer;">📥 Excel</button>
+    </div>
+  </div>
+  <div id="rptStatCards" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;"></div>
+  <div id="rptPlatBreakdown" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:16px;"></div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px;">
+    <div style="padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;">Supervisor breakdown</div>
+    <div id="rptSupTable" style="overflow-x:auto;"></div>
+  </div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px;">
+    <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;">
+      <span style="font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;">All members</span>
+      <div style="display:flex;gap:6px;margin-left:auto;">
+        <button onclick="setRptFilter('all')" id="rfAll" style="font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);background:var(--fb);color:#fff;cursor:pointer;">All</button>
+        <button onclick="setRptFilter('done')" id="rfDone" style="font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);cursor:pointer;">Done</button>
+        <button onclick="setRptFilter('pending')" id="rfPending" style="font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);cursor:pointer;">Pending</button>
+      </div>
+    </div>
+    <div id="rptMemberList" style="max-height:400px;overflow-y:auto;"></div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ PAGE: EDIT NAME LIST ═══ -->
+<div class="page" id="page-editlist">
+<div style="padding:16px 20px 80px;">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+    <div style="font-size:16px;font-weight:700;">Edit Name List</div>
+    <button onclick="showAddForm()" style="margin-left:auto;background:#1a3a1a;border:1px solid #2d6a2d;border-radius:8px;padding:8px 16px;color:#4ade80;font-size:13px;font-weight:600;cursor:pointer;">+ Add Person</button>
+  </div>
+
+  <!-- Add / Edit form -->
+  <div id="editForm" style="display:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px;">
+    <div style="font-size:14px;font-weight:600;margin-bottom:14px;" id="editFormTitle">Add New Person</div>
+    <input type="hidden" id="efId">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+      <div>
+        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">Name *</label>
+        <input id="efName" type="text" placeholder="Full name" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;outline:none;">
+      </div>
+      <div>
+        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">Occupation</label>
+        <select id="efOcc" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;outline:none;">
+          <option>SCO</option><option>CO</option><option selected>DO</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">District *</label>
+        <input id="efDist" type="text" placeholder="District" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;outline:none;">
+      </div>
+      <div>
+        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">Supervisor</label>
+        <input id="efSup" type="text" placeholder="Supervisor name" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;outline:none;">
+      </div>
+      <div>
+        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">Phone</label>
+        <input id="efPhone" type="text" placeholder="Phone number" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;outline:none;">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button onclick="cancelEdit()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 16px;color:var(--muted);font-size:13px;cursor:pointer;">Cancel</button>
+      <button onclick="savePerson()" style="background:var(--fb);border:none;border-radius:8px;padding:8px 20px;color:#fff;font-size:13px;font-weight:600;cursor:pointer;">Save</button>
+    </div>
+  </div>
+
+  <input type="text" id="editSearch" placeholder="Search name / district..." oninput="renderEditList()"
+    style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 14px;color:var(--text);font-size:14px;margin-bottom:12px;outline:none;">
+  <div id="editPeopleList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  <div style="margin-top:14px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);font-size:12px;color:var(--muted);">
+    Changes are saved directly to the database.
+  </div>
+</div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
